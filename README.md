@@ -7,6 +7,10 @@
 Статический сайт для учеников **8–11 классов**: выбирай класс, решай задания, сохраняй ответы и скачивай итог для репетитора.
 
 <p>
+  <a href="https://summist.github.io/ege27/"><strong>Открыть сайт → summist.github.io/ege27</strong></a>
+</p>
+
+<p>
   <img src="https://img.shields.io/badge/status-ready-2BD3A5?style=for-the-badge" alt="Статус: готово">
   <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5">
   <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3">
@@ -86,22 +90,22 @@ python -m http.server 8080
 
 ## Публикация на GitHub Pages
 
-Workflow уже лежит в [.github/workflows/pages.yml](.github/workflows/pages.yml). Он запускается при каждом push в `main` и вручную через вкладку **Actions → Deploy GitHub Pages → Run workflow**.
+Сайт уже опубликован: **[https://summist.github.io/ege27/](https://summist.github.io/ege27/)**. Ссылка также закреплена в блоке **About → Website** репозитория.
 
-Что нужно сделать один раз после создания репозитория:
+Workflow лежит в [.github/workflows/pages.yml](.github/workflows/pages.yml). Он запускается при каждом push в `main` и вручную через вкладку **Actions → Deploy GitHub Pages → Run workflow**.
 
-1. В настройках репозитория откройте **Settings → Pages**.
-2. В блоке **Build and deployment** выберите источник **GitHub Actions** (не Deploy from a branch).
-3. Отправьте файлы в ветку `main`. Workflow сам загрузит `src/` как artifact и опубликует сайт.
+Что уже настроено:
 
-Готовые команды для первого push:
+1. В **Settings → Pages → Build and deployment** источник — **GitHub Actions**.
+2. Первый успешный запуск workflow загрузил `src/` как artifact и опубликовал сайт.
+3. Каждый следующий push в `main` автоматически обновляет сайт.
+
+Как обновить сайт после правок:
 
 ```bash
-git init -b main
 git add .
-git commit -m "feat: EGE27 — сайт для подготовки к ЕГЭ по информатике"
-git remote add origin https://github.com/<username>/<repository>.git
-git push -u origin main
+git commit -m "Краткое описание изменений"
+git push
 ```
 
 Сайт откроется по адресу `https://<username>.github.io/<repository>/`. Все пути в сайте относительные, поэтому он корректно работает в подкаталоге репозитория.
@@ -116,6 +120,7 @@ git push -u origin main
 
 ```text
 ege
+ege27
 ege-informatics
 informatics
 education
@@ -133,7 +138,7 @@ responsive-design
 Эти же значения можно выставить из GitHub CLI:
 
 ```bash
-gh repo edit --add-topic ege,ege-informatics,informatika,education,russian-language,static-site,github-pages,vanilla-javascript,html-css-javascript,no-dependencies,dark-mode,light-theme,responsive-design
+gh repo edit --add-topic ege,ege27,ege-informatics,informatics,education,russian-language,static-site,github-pages,vanilla-javascript,html-css-javascript,no-dependencies,dark-mode,light-theme,responsive-design
 ```
 
 ## Проверка
