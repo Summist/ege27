@@ -23,3 +23,8 @@
 *.webp  binary
 *.ico   binary
 *.pdf   binary
+
+# Вложения банка заданий — данные и документы «как есть».
+# Не нормализуем переводы строк: файлы должны совпадать с исходными байт в байт.
+src/assets/tasks/files/** -text -diff
+src/assets/tasks/images/** binary

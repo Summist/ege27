@@ -2,131 +2,200 @@
 <html lang="ru" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EGE27 — подготовка к ЕГЭ по информатике</title>
-  <meta name="description" content="EGE27 — тренировка к ЕГЭ по информатике: задания по классам, три уровня сложности, два способа решения, сохранение ответов и автономный отчёт.">
-  <meta name="theme-color" content="#101B3D">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101B3D'/%3E%3Crect x='5' y='8' width='22' height='16' rx='4' fill='%23F8FAFD'/%3E%3Cpath d='M10 14h12M10 18h8' stroke='%23101B3D' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>EGE27 — маршрут по заданиям ЕГЭ по информатике</title>
+  <meta name="description" content="EGE27 — тренажёр по информатике: 27 номеров, 2039 вариантов, маршрут из выбранных заданий, проверка ответа, подсказки и черновик.">
+  <meta name="theme-color" id="theme-color-meta" content="#101B3D">
   <script>
-    /* Тема применяется до первой отрисовки, чтобы не было вспышки чужой палитры. */
     (function () {
       try {
-        var saved = window.localStorage.getItem("ege27:v1:theme");
-        if (saved === "light") document.documentElement.setAttribute("data-theme", "light");
-      } catch (error) { /* приватный режим: остаётся тёмная по умолчанию */ }
+        var theme = localStorage.getItem("ege27:v2:theme");
+        if (theme !== "light" && theme !== "dark") theme = "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.style.colorScheme = theme;
+      } catch (error) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
     })();
   </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101B3D'/%3E%3Crect x='5' y='8' width='22' height='16' rx='4' fill='%23F8FAFD'/%3E%3Cpath d='M10 14h12M10 18h8' stroke='%23101B3D' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="fonts.generated.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="report.css">
 </head>
 <body>
-  <a class="skip-link" href="#main-content" data-skip-link>Перейти к содержимому</a>
+  <a class="skip-link" href="#main-content">Перейти к содержимому</a>
 
   <div class="app-shell">
-    <aside class="sidebar" aria-label="Навигация и настройки">
-      <a class="brand sidebar__brand" href="#/" aria-label="EGE27 — на главную">
+    <aside class="sidebar" aria-label="Навигация и прогресс">
+      <a class="brand" href="#/route" aria-label="EGE27 — к маршруту">
         <span class="brand__ege" aria-hidden="true">EGE</span><span class="brand__num" aria-hidden="true">27</span>
       </a>
 
-      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
-        <ul>
-          <li>
-            <a id="nav-tasks" href="#/">
-              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="16" rx="2.2"/><path d="M9 9h6M9 13h6M9 17h3.5"/></svg>
-              <span>Задания</span>
-            </a>
-          </li>
-          <li>
-            <a id="nav-report" href="#/report">
-              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 21V4"/><path d="M6 5h11.5l-2.6 4.2 2.6 4.2H6"/></svg>
-              <span>Итог</span>
-            </a>
-          </li>
-        </ul>
+      <nav class="side-nav" aria-label="Разделы">
+        <a class="side-nav__item is-active" id="nav-route" href="#/route">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18c0-4 3-4 7-4s7 0 7-4-3-4-7-4H5"/><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="10" r="2"/></svg>
+          <span>Маршрут</span>
+        </a>
+        <button class="side-nav__item" id="open-numbers" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
+          <span>Все задания</span>
+        </button>
+        <a class="side-nav__item" id="nav-report" href="#/report">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h7l5 5v12H6z"/><path d="M13 3.5v5h5"/><path d="M9 13h6M9 16.5h4.5"/></svg>
+          <span>Отчёт</span>
+        </a>
       </nav>
 
-      <label class="grade-pick" id="grade-pick" for="grade-select">
-        <span class="grade-pick__label">Класс</span>
-        <span class="select-wrap">
-          <select id="grade-select" name="grade">
-            <option value="8">8 класс</option>
-            <option value="9">9 класс</option>
-            <option value="10">10 класс</option>
-            <option value="11">11 класс</option>
-          </select>
-        </span>
-      </label>
+      <section class="side-progress" aria-label="Текущий прогресс">
+        <div class="side-progress__row"><span>В маршруте</span><strong id="side-route-count">0</strong></div>
+        <div class="side-progress__row"><span>Проверено</span><strong id="side-done-count">0</strong></div>
+        <p class="side-progress__note">Ответы и черновики остаются в этом браузере.</p>
+      </section>
 
-      <div class="side-art" aria-hidden="true">
-        <svg viewBox="0 0 208 122" width="208" height="122" fill="none" focusable="false">
-          <path class="art-line art-line--1" d="M0 78H60C84 78 88 52 116 52H206"/>
-          <path class="art-line art-line--2" d="M0 91H49C77 91 82 66 118 66H206"/>
-          <path class="art-line art-line--3" d="M0 104H38C72 104 80 80 120 80H206"/>
-          <circle class="art-ring" cx="110" cy="52" r="8.5"/>
-          <circle class="art-dot art-dot--1" cx="158" cy="52" r="2.4"/>
-          <circle class="art-dot art-dot--2" cx="178" cy="66" r="2.4"/>
-          <circle class="art-dot art-dot--3" cx="196" cy="80" r="2.4"/>
-        </svg>
+      <div class="side-note">
+        <span class="side-note__mark" aria-hidden="true"></span>
+        <p><strong>Спокойная подготовка</strong></p>
+        <p>Собери маршрут из вариантов, которые хочешь прорешать сегодня, и иди по шагам.</p>
       </div>
 
       <div class="theme-switch">
         <span class="theme-switch__label" id="theme-label">Тема</span>
         <div class="theme-options" role="group" aria-labelledby="theme-label">
-          <button type="button" class="theme-option" data-theme-choice="dark" aria-pressed="true" aria-label="Тёмная тема">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.4 14.3A8.6 8.6 0 0 1 9.7 3.6a8.7 8.7 0 1 0 10.7 10.7Z"/></svg>
-            <span class="theme-option__text">Тёмная</span>
+          <button class="theme-option" type="button" data-theme-choice="dark" aria-pressed="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 14.3A8.6 8.6 0 0 1 9.7 3.6a8.7 8.7 0 1 0 10.7 10.7Z"/></svg>
+            <span>Тёмная</span>
           </button>
-          <button type="button" class="theme-option" data-theme-choice="light" aria-pressed="false" aria-label="Светлая тема">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.3M12 18.9v2.3M2.8 12h2.3M18.9 12h2.3M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></svg>
-            <span class="theme-option__text">Светлая</span>
+          <button class="theme-option" type="button" data-theme-choice="light" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.3M12 18.9v2.3M2.8 12h2.3M18.9 12h2.3M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></svg>
+            <span>Светлая</span>
           </button>
         </div>
       </div>
 
+      <div class="side-art" aria-hidden="true">
+        <svg viewBox="0 0 208 122" width="208" height="122" fill="none" focusable="false">
+          <path d="M0 78H60C84 78 88 52 116 52H206" stroke="#2BD3A5" stroke-width="3.4"/>
+          <path d="M0 91H49C77 91 82 66 118 66H206" stroke="#FFC24B" stroke-width="3.4"/>
+          <path d="M0 104H38C72 104 80 80 120 80H206" stroke="#FF7561" stroke-width="3.4"/>
+          <circle cx="110" cy="52" r="8.5" fill="#0E1938" stroke="#F8FAFD" stroke-width="3.4"/>
+        </svg>
+      </div>
+      <p class="side-foot">EGE27 · маршрут</p>
     </aside>
 
     <div class="workspace">
-      <div id="storage-alert" class="storage-alert" role="alert" hidden>
-        <div class="notice-inner">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4.2 21 19.8H3L12 4.2Z"/><path d="M12 10v4.2"/><path d="M12 17.2h.01"/></svg>
-          <p><strong>Браузер не даёт сохранить данные.</strong> Ответы, ник и выбранный класс останутся только до перезагрузки страницы. Скачай итог, чтобы сохранить записи.</p>
+      <header class="mobile-bar">
+        <a class="brand brand--mobile" href="#/route" aria-label="EGE27 — к маршруту">
+          <span class="brand__ege" aria-hidden="true">EGE</span><span class="brand__num" aria-hidden="true">27</span>
+        </a>
+        <div class="mobile-bar__actions">
+          <button class="theme-toggle-mobile" id="theme-toggle-mobile" type="button" aria-label="Включить светлую тему" title="Включить светлую тему">
+            <svg class="theme-icon theme-icon--moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 14.3A8.6 8.6 0 0 1 9.7 3.6a8.7 8.7 0 1 0 10.7 10.7Z"/></svg>
+            <svg class="theme-icon theme-icon--sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.3M12 18.9v2.3M2.8 12h2.3M18.9 12h2.3M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></svg>
+          </button>
+          <a class="theme-toggle-mobile mobile-report-btn" id="mobile-report" href="#/report" aria-label="Отчёт для преподавателя" title="Отчёт для преподавателя">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h7l5 5v12H6z"/><path d="M13 3.5v5h5"/><path d="M9 13h6M9 16.5h4.5"/></svg>
+          </a>
+          <a class="mobile-link" href="#/route">Маршрут</a>
+          <button class="mobile-btn" id="mobile-numbers" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
+            <span>Все задания</span>
+          </button>
         </div>
-      </div>
-
-      <div id="app-notice" class="app-notice" role="status" hidden>
-        <div class="notice-inner">
-          <p id="app-notice-text"></p>
-          <button type="button" class="app-notice__close" id="app-notice-close">Понятно</button>
-        </div>
-      </div>
+      </header>
 
       <main id="main-content" tabindex="-1">
-        <noscript>
-          <div class="wrap noscript">
-            <p>Для работы сайта нужен JavaScript. Включи его в браузере и обнови страницу.</p>
-          </div>
-        </noscript>
+        <div class="boot-screen">
+          <div class="boot-card"><span class="loader" aria-hidden="true"></span><h1>Открываем банк заданий…</h1></div>
+        </div>
       </main>
-
-      <footer class="workspace-footer">
-        <p><strong>EGE27</strong> · подготовка к ЕГЭ по информатике</p>
-        <p>8–11 классы · ответы сохраняются в браузере</p>
-      </footer>
     </div>
   </div>
 
-  <dialog id="reset-dialog" class="dialog" aria-labelledby="reset-dialog-title" aria-describedby="reset-dialog-desc">
-    <div class="dialog__inner">
-      <h2 class="dialog__title" id="reset-dialog-title">Начать заново?</h2>
-      <p class="dialog__text" id="reset-dialog-desc">Выбранный класс, ник и все ответы в этом браузере будут удалены. Скачанные файлы останутся у тебя. Это действие нельзя отменить.</p>
-      <div class="dialog__actions">
-        <button type="button" class="btn btn--ghost" id="reset-cancel" autofocus>Отмена</button>
-        <button type="button" class="btn btn--danger" id="reset-confirm">Удалить всё и начать заново</button>
+  <dialog id="number-dialog" class="sheet-dialog" aria-labelledby="number-dialog-title">
+    <div class="dialog__head">
+      <div>
+        <h2 id="number-dialog-title">Все задания</h2>
+        <p class="dialog__lede">27 номеров ЕГЭ по информатике. Выбери номер — откроется его полка вариантов.</p>
       </div>
+      <button class="dialog__close" type="button" data-close-dialog="number-dialog" aria-label="Закрыть">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="number-grid" class="number-grid"></div>
+  </dialog>
+
+  <dialog id="add-dialog" class="sheet-dialog" aria-labelledby="add-dialog-title">
+    <div class="dialog__head">
+      <div>
+        <h2 id="add-dialog-title">Добавить задание в маршрут</h2>
+        <p class="dialog__lede">Выбери номер — добавим в маршрут случайный вариант, которого там ещё нет.</p>
+      </div>
+      <button class="dialog__close" type="button" data-close-dialog="add-dialog" aria-label="Закрыть">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="add-grid" class="number-grid"></div>
+  </dialog>
+
+  <dialog id="select-dialog" class="picker-dialog" aria-labelledby="select-dialog-title">
+    <div class="dialog__head">
+      <div>
+        <h2 id="select-dialog-title">Выбери значение</h2>
+        <p class="dialog__lede" id="select-dialog-lede"></p>
+      </div>
+      <button class="dialog__close" type="button" data-close-dialog="select-dialog" aria-label="Закрыть список">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="select-options" class="picker-options" role="listbox" aria-labelledby="select-dialog-title"></div>
+  </dialog>
+
+  <dialog id="filters-dialog" class="picker-dialog filters-dialog" aria-labelledby="filters-dialog-title">
+    <div class="dialog__head">
+      <div>
+        <h2 id="filters-dialog-title">Поиск и фильтры</h2>
+        <p class="dialog__lede">Уточни, какие варианты показывать на полке.</p>
+      </div>
+      <button class="dialog__close" type="button" data-close-dialog="filters-dialog" aria-label="Закрыть фильтры">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="filters-sheet"></div>
+  </dialog>
+
+  <dialog id="route-dialog" class="sheet-dialog route-dialog" aria-labelledby="route-dialog-title">
+    <div class="dialog__head">
+      <div>
+        <h2 id="route-dialog-title">Маршрут на сегодня</h2>
+        <p class="dialog__lede" id="route-dialog-lede"></p>
+      </div>
+      <button class="dialog__close" type="button" data-close-dialog="route-dialog" aria-label="Закрыть маршрут">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="route-sheet"></div>
+  </dialog>
+
+  <dialog id="finish-dialog" class="confirm-dialog" aria-labelledby="finish-dialog-title" aria-describedby="finish-dialog-desc finish-dialog-note">
+    <h2 id="finish-dialog-title">Завершить маршрут?</h2>
+    <p id="finish-dialog-desc">Маршрут будет очищен, а отчёт для преподавателя сохранится в этом браузере. Ответы и черновики останутся.</p>
+    <p class="confirm-dialog__note" id="finish-dialog-note"></p>
+    <div class="confirm-dialog__actions">
+      <button class="btn btn--ghost-dark" type="button" id="finish-cancel">Остаться</button>
+      <button class="btn btn--danger" type="button" id="finish-confirm">Завершить маршрут</button>
     </div>
   </dialog>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="noscript">Для работы сайта нужен JavaScript. Включи его в браузере и обнови страницу.</p>
+  </noscript>
+
+  <script src="vendor/katex/katex.min.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
