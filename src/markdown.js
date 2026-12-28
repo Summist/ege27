@@ -1,4 +1,5 @@
 import { marked } from "./vendor/marked/marked.esm.js";
+import { markLoadingImage } from "./skeleton.js";
 
 /**
  * Локальный рендер условий и подсказок: Markdown + HTML-таблицы + TeX.
@@ -73,6 +74,7 @@ export function mountMarkdown(container, source) {
   for (const img of container.querySelectorAll("img")) {
     img.loading = "lazy";
     img.decoding = "async";
+    markLoadingImage(img);
   }
   for (const link of container.querySelectorAll("a")) {
     const href = link.getAttribute("href");

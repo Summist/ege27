@@ -169,8 +169,6 @@ main:focus { outline: none; }
 .boot-card p { margin: 10px 0 0; color: #46556D; font-size: 14px; line-height: 1.55; }
 .boot-card--error h1 { color: #A83226; }
 .boot-card .btn { margin-top: 18px; }
-.loader { display: inline-block; width: 34px; height: 34px; border-radius: 50%; border: 3px solid #DCE5F2; border-top-color: #1D53C8; animation: spin 0.85s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
 .not-found { min-height: 70dvh; display: grid; place-items: center; padding: 24px; }
 .not-found__card { max-width: 560px; padding: 30px 32px; border-radius: var(--radius-xl); background: #F8FAFD; color: #172033; box-shadow: var(--shadow-paper); }
 .not-found__card .eyebrow { color: #596980; }

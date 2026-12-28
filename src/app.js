@@ -2,6 +2,7 @@ import { checkAnswer, difficultyLabel, formatCorrectAnswer, normalizeAnswer, pic
 import { mountMarkdown } from "./markdown.js";
 import { REPORT_SCHEMA, answerShapeOf, formatStudentAnswer, makeReportStep, normalizeReportSnapshot, sanitizeStudentLabel, stepOutcome, summarizeReportSteps } from "./report.js";
 import { parseRoute, routeHash, taskHash } from "./router.js";
+import { loadingHtml, numberGridSkeleton, finishSkeleton, markLoadingImage, printLoadingHtml } from "./skeleton.js";
 
 /* ───────────────────────── Константы и состояние ───────────────────────── */
 
@@ -25,6 +26,7 @@ const DIFFICULTY_ORDER = ["1", "2", "3", "4", "5"];
 
 const state = {
   catalog: null,
+  catalogLoading: true,
   byNumber: new Map(),
   byTask: new Map(),
   numbersData: new Map(),
@@ -308,16 +310,44 @@ function toggleTheme() {
   applyTheme(currentTheme() === "dark" ? "light" : "dark");
 }
 
-function loadingHtml(message) {
-  return `<div class="boot-screen"><div class="boot-card"><span class="loader" aria-hidden="true"></span><h1>${escapeHtml(message)}</h1></div></div>`;
+function showLoading(kind) {
+  main.setAttribute("aria-busy", "true");
+  main.innerHTML = loadingHtml(kind);
+  updateChrome();
+}
+
+function clearLoading() {
+  main.removeAttribute("aria-busy");
+}
+
+function setExportBusy(button, label) {
+  if (!button) return () => {};
+  const original = button.innerHTML;
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  button.setAttribute("aria-label", label);
+  const caption = button.querySelector("span");
+  if (caption) {
+    const width = Math.ceil(caption.getBoundingClientRect().width);
+    caption.className = "sk-action-label";
+    caption.innerHTML = `<span class="sk-block" aria-hidden="true" style="--sk-w:${width}px;--sk-h:12px"></span><span class="sr-only">${escapeHtml(label)}</span>`;
+  }
+  return () => {
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+    button.removeAttribute("aria-label");
+    button.innerHTML = original;
+  };
 }
 
 function renderFatal(message) {
+  clearLoading();
   main.innerHTML = `<div class="boot-screen"><div class="boot-card boot-card--error"><h1>Не удалось открыть задания</h1><p>${escapeHtml(message)}</p><p>Проверь, что сайт запущен через локальный сервер и файлы данных лежат рядом с index.html.</p><button class="btn btn--primary" type="button" id="boot-retry">Попробовать снова</button></div></div>`;
   document.getElementById("boot-retry")?.addEventListener("click", () => boot());
 }
 
 function renderNotFound(message = "Такой страницы или задания нет.") {
+  clearLoading();
   main.innerHTML = `<div class="not-found"><div class="not-found__card"><span class="eyebrow">EGE27 · маршрут</span><h1>Здесь пока пусто</h1><p>${escapeHtml(message)}</p><a class="btn btn--primary" href="#/route">${icon("route")}<span>К маршруту</span></a></div></div>`;
   updateChrome();
 }
@@ -355,6 +385,20 @@ function numberTileHtml(entry, mode) {
 function renderNumberDialogs() {
   const numberGrid = document.getElementById("number-grid");
   const addGrid = document.getElementById("add-grid");
+  if (!state.catalog) {
+    for (const grid of [numberGrid, addGrid]) {
+      if (!grid) continue;
+      if (state.catalogLoading) {
+        grid.setAttribute("aria-busy", "true");
+        grid.innerHTML = numberGridSkeleton();
+      } else {
+        grid.removeAttribute("aria-busy");
+        grid.innerHTML = `<p role="status">Не удалось загрузить каталог. Закрой окно и попробуй снова на странице.</p>`;
+      }
+    }
+    return;
+  }
+  for (const grid of [numberGrid, addGrid]) grid?.removeAttribute("aria-busy");
   const grouped = (mode) => [[1, 9], [10, 18], [19, 27]].map(([from, to]) => {
     const items = state.catalog.numbers.filter((entry) => entry.number >= from && entry.number <= to);
     return `<section class="number-group" aria-label="Задания ${from}–${to}">
@@ -926,6 +970,7 @@ function emptyReportHtml() {
 
 function paintReport(model) {
   state.reportModel = model;
+  clearLoading();
   main.innerHTML = reportPageHtml(model);
   model.steps.forEach((step, index) => {
     mountMarkdown(main.querySelector(`[data-report-condition="${index}"]`), step.conditionMarkdown || "");
@@ -943,13 +988,14 @@ async function renderReport() {
   const mode = resolveReportView();
   if (mode === "empty") {
     state.reportModel = null;
+    clearLoading();
     main.innerHTML = emptyReportHtml();
     updateChrome();
     state.rendered = true;
     applyPendingFocus();
     return;
   }
-  main.innerHTML = loadingHtml("Собираем отчёт…");
+  showLoading("report");
   let model;
   try {
     model = await buildReportView(mode);
@@ -962,6 +1008,7 @@ async function renderReport() {
   if (token !== state.reportToken || parseRoute(location.hash).name !== "report") return;
   if (!model) {
     state.reportModel = null;
+    clearLoading();
     main.innerHTML = emptyReportHtml();
     updateChrome();
     return;
@@ -1020,6 +1067,7 @@ async function getReportExportCss() {
 async function inlineReportImages(root) {
   const images = [...root.querySelectorAll("img")];
   for (const image of images) {
+    image.removeAttribute("data-image-loading");
     const original = image.getAttribute("src");
     if (!original || original.startsWith("data:")) continue;
     try {
@@ -1062,7 +1110,7 @@ ${clone.outerHTML}
 async function downloadReportHtml() {
   const button = main.querySelector('[data-action="report-download-html"]');
   if (button?.disabled) return;
-  if (button) { button.disabled = true; button.setAttribute("aria-busy", "true"); }
+  const restore = setExportBusy(button, "Собираем HTML-отчёт");
   try {
     const html = await buildStandaloneReportHtml();
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
@@ -1079,7 +1127,7 @@ async function downloadReportHtml() {
     console.error(error);
     showToast("Не удалось собрать HTML-отчёт. Попробуй ещё раз.");
   } finally {
-    if (button) { button.disabled = false; button.removeAttribute("aria-busy"); }
+    restore();
   }
 }
 
@@ -1091,11 +1139,11 @@ async function printReportPdf() {
     showToast("Браузер заблокировал окно печати. Разреши всплывающие окна или скачай HTML и открой его для печати.");
     return;
   }
-  if (button) { button.disabled = true; button.setAttribute("aria-busy", "true"); }
+  const restore = setExportBusy(button, "Готовим отчёт к печати");
   try {
     try {
       printWindow.document.open();
-      printWindow.document.write('<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Готовим отчёт…</title></head><body style="font-family:sans-serif;padding:32px;background:#fff;color:#172033">Готовим отчёт к печати…</body></html>');
+      printWindow.document.write(printLoadingHtml());
       printWindow.document.close();
     } catch (error) { /* некоторые браузеры не дают писать в окно до загрузки — попробуем после сборки */ }
     const html = await buildStandaloneReportHtml();
@@ -1117,7 +1165,7 @@ async function printReportPdf() {
     showToast("Не удалось открыть печать. Попробуй скачать HTML и распечатать его из браузера.");
     try { printWindow.close(); } catch (closeError) { /* окно уже закрыто */ }
   } finally {
-    if (button) { button.disabled = false; button.removeAttribute("aria-busy"); }
+    restore();
   }
 }
 
@@ -1134,7 +1182,7 @@ async function finishRoute() {
   if (button?.disabled) return;
   if (button) button.disabled = true;
   try {
-    if (note) note.textContent = "Собираем отчёт…";
+    if (note) { note.setAttribute("aria-busy", "true"); note.innerHTML = finishSkeleton(); }
     const steps = await collectActiveReportSteps();
     if (!steps.length) {
       closeDialog("finish-dialog");
@@ -1161,6 +1209,7 @@ async function finishRoute() {
     showToast("Не удалось собрать отчёт. Маршрут не завершён.");
   } finally {
     if (button) button.disabled = false;
+    note?.removeAttribute("aria-busy");
   }
 }
 
@@ -1176,7 +1225,7 @@ function bindStaticEvents() {
     const closer = event.target.closest("[data-close-dialog]");
     if (closer) closeDialog(closer.dataset.closeDialog);
     const tile = event.target.closest(".number-tile");
-    if (tile && !tile.disabled) {
+    if (tile?.matches("button") && !tile.disabled && state.catalog) {
       const number = Number(tile.dataset.number);
       const mode = tile.dataset.mode;
       if (mode === "number") selectNumber(number);
@@ -1261,7 +1310,7 @@ function bindStaticEvents() {
     const target = event.target;
     const tag = String(target?.tagName || "").toLowerCase();
     if (["input", "textarea", "select", "button", "a"].includes(tag) || target?.isContentEditable) return;
-    if (parseRoute(location.hash).name !== "task") return;
+    if (!state.catalog || main.hasAttribute("aria-busy") || parseRoute(location.hash).name !== "task") return;
     event.preventDefault();
     goStep(event.key === "ArrowRight" ? 1 : -1, event.key === "ArrowRight" ? "run-next" : "run-prev");
   });
@@ -1508,7 +1557,9 @@ function paintBuilder() {
   const tasks = state.numbersData.get(state.builder.number);
   const entry = state.byNumber.get(state.builder.number);
   if (!tasks || !entry) return;
+  clearLoading();
   main.innerHTML = builderHtml(tasks);
+  main.querySelectorAll(".variant-card__media img").forEach(markLoadingImage);
   restoreBuilderScroll();
   updateChrome();
   state.rendered = true;
@@ -1517,17 +1568,20 @@ function paintBuilder() {
 
 async function renderBuilder(options = {}) {
   if (!options.keepScroll) state.builderScroll = null;
-  const tasks = state.numbersData.get(state.builder.number);
+  const number = state.builder.number;
+  const tasks = state.numbersData.get(number);
   if (tasks) {
     paintBuilder();
     return;
   }
-  main.innerHTML = loadingHtml(`Загружаем варианты задания №${state.builder.number}…`);
+  showLoading("builder");
+  const isCurrent = () => parseRoute(location.hash).name === "builder" && state.builder.number === number;
   try {
-    await loadNumber(state.builder.number);
-    if (parseRoute(location.hash).name !== "builder") return;
+    await loadNumber(number);
+    if (!isCurrent()) return;
     paintBuilder();
   } catch (error) {
+    if (!isCurrent()) return;
     console.error(error);
     renderFatal(error.message);
   }
@@ -1787,6 +1841,7 @@ function mountRunContent(task) {
 function paintRun(task, options = {}) {
   state.currentTask = task;
   state.runTaskId = task.id;
+  clearLoading();
   main.innerHTML = runHtml(task);
   mountRunContent(task);
   updateChrome();
@@ -1809,11 +1864,12 @@ async function renderRun(route) {
     saveRoute();
   }
   if (!state.numbersData.has(route.number)) {
-    main.innerHTML = loadingHtml("Открываем задание…");
+    showLoading("task");
     try {
       await loadNumber(route.number);
       if (parseRoute(location.hash).taskId !== route.taskId) return;
     } catch (error) {
+      if (parseRoute(location.hash).taskId !== route.taskId) return;
       console.error(error);
       renderFatal(error.message);
       return;
@@ -2153,8 +2209,11 @@ function handleMainSubmit(event) {
 /* ───────────────────────── Роутер и запуск ───────────────────────── */
 
 async function render() {
-  if (!state.catalog) return;
   const route = parseRoute(location.hash);
+  if (!state.catalog) {
+    if (state.catalogLoading) showLoading(route.name);
+    return;
+  }
   if (route.name === "builder") {
     await renderBuilder();
     return;
@@ -2182,18 +2241,23 @@ async function render() {
 let booted = false;
 
 async function boot() {
+  state.catalogLoading = true;
+  if (!booted) {
+    booted = true;
+    bindStaticEvents();
+  }
+  showLoading(parseRoute(location.hash).name);
+  applyTheme(currentTheme(), false);
+  renderNumberDialogs();
   try {
-    main.innerHTML = loadingHtml("Открываем банк заданий…");
     await loadCatalog();
     loadStoredState();
-    if (!booted) {
-      booted = true;
-      bindStaticEvents();
-    }
-    applyTheme(currentTheme(), false);
+    state.catalogLoading = false;
     renderNumberDialogs();
     await render();
   } catch (error) {
+    state.catalogLoading = false;
+    renderNumberDialogs();
     console.error(error);
     renderFatal(error.message || "Неизвестная ошибка");
   }
