@@ -1,0 +1,142 @@
+/* Ночной режим: материалы интерфейса приглушены, а экспорт и печать
+   остаются бумажными. Светлый режим не переопределяется. */
+@media screen {
+  html[data-theme="dark"] {
+    --paper: #1B2945;
+    --paper-pure: #202F4B;
+    --ink: #E5EDF9;
+    --ink-soft: #BECCE1;
+    --ink-faint: #A4B5CF;
+    --blue: #3459AC;
+    --blue-hover: #4069BC;
+    --blue-soft: #293E62;
+    --mint-paper: #8CDEC3;
+    --amber-paper: #F1CB83;
+    --coral-paper: #FFA99D;
+    --night-recess: #15223A;
+    --night-control: #253652;
+    --night-hover: #2C405F;
+    --night-selected: #2A436E;
+    --night-selected-text: #D9E7FF;
+    --night-line: #455773;
+    --night-line-soft: #34435E;
+    --night-link: #AAC7FF;
+    --night-success: #233F40;
+    --night-warning: #3F3628;
+    --night-error: #452F3A;
+    --picker-bg: var(--paper);
+    --picker-panel: var(--night-recess);
+    --picker-border: var(--night-line);
+    --picker-text: var(--ink);
+    --picker-muted: var(--ink-faint);
+    --picker-hover: var(--night-hover);
+    --picker-selected-bg: var(--night-selected);
+    --picker-selected-text: var(--night-selected-text);
+    --picker-check: var(--blue);
+    --sk-tone: #344765;
+    --sk-paper-tone: #354765;
+    --shadow-paper: 0 16px 42px rgba(2, 8, 23, 0.26);
+  }
+
+  /* Категории: приглушённый цвет фона, читаемый цвет подписи. */
+  html[data-theme="dark"] .level-easy { --level-tint: var(--night-success); --level-stub: #2B5251; }
+  html[data-theme="dark"] .level-medium { --level-tint: var(--night-warning); --level-stub: #584A31; }
+  html[data-theme="dark"] .level-hard { --level-tint: var(--night-error); --level-stub: #5B3846; }
+
+  /* Навигация и выбранные элементы. */
+  html[data-theme="dark"] :is(.brand__num, .side-nav__item.is-active, .theme-option[aria-pressed="true"], .level-tab.is-active, .number-rail__link.is-current, .route-step.is-current, .report-view-tab.is-active, .mobile-report-btn.is-active, .skip-link) {
+    background: var(--night-selected);
+    color: var(--night-selected-text);
+    border-color: var(--night-line);
+    box-shadow: none;
+  }
+  html[data-theme="dark"] .brand__num { box-shadow: inset 0 0 0 1px #526A95; }
+  html[data-theme="dark"] .route-step.is-current .route-step__index { background: var(--level-stub); color: var(--level-paper); }
+  html[data-theme="dark"] .route-step.is-current .route-step__label { color: var(--night-selected-text); }
+  html[data-theme="dark"] .route-step.is-current .route-step__level { color: var(--ink-soft); }
+  html[data-theme="dark"] .filters-toggle__badge { background: var(--night-warning); color: var(--amber-paper); }
+
+  /* Большие поверхности — не белые листы, а уровни ночной палитры. */
+  html[data-theme="dark"] :is(.variant-card, .work-paper, .route-tray, .sheet-dialog, .confirm-dialog, .boot-card, .not-found__card, .empty-shelf, .toast, .report-doc) {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: var(--shadow-paper);
+  }
+  html[data-theme="dark"] :is(.variant-card, .route-tray, .work-paper, .report-doc) {
+    box-shadow: var(--shadow-paper), inset 0 0 0 1px var(--night-line-soft);
+  }
+  html[data-theme="dark"] .variant-card:hover { box-shadow: var(--shadow-paper), inset 0 0 0 1px var(--night-line); }
+  html[data-theme="dark"] .variant-card.is-picked,
+  html[data-theme="dark"] .variant-card.is-picked:hover { box-shadow: 0 0 0 2px var(--level-color), var(--shadow-paper); }
+
+  html[data-theme="dark"] :is(.variant-card__num, .work-title, .scratchpad__title, .tutor-panel h2, .hint-card h3, .correct-answer__lines, .dialog__head h2, .number-tile__title, .confirm-dialog h2) { color: var(--ink); }
+  html[data-theme="dark"] :is(.boot-card p, .not-found__card p) { color: var(--ink-soft); }
+  html[data-theme="dark"] :is(.not-found__card .eyebrow, .number-group__label) { color: var(--ink-faint); }
+  html[data-theme="dark"] .boot-card--error h1 { color: var(--coral-paper); }
+  html[data-theme="dark"] .noscript { background: var(--night-error); color: var(--coral-paper); border-color: var(--night-line); }
+
+  /* Карточки, кнопки, поля, редактор и диалоги. */
+  html[data-theme="dark"] :is(.btn--ghost, .route-tray__actions .btn--ghost, .btn--ghost-dark, .paper-arrow, .tool-btn, .file-link, .panel-close, .video-link, .dialog__close, .route-sheet__remove, .number-tile, .route-sheet__item, .hint-card, .answer-input, .scratchpad textarea, .filter-select option, .topic-select option) {
+    background: var(--night-control);
+    color: var(--ink);
+    border-color: var(--night-line);
+  }
+  html[data-theme="dark"] .btn--ghost-dark { background: transparent; }
+  html[data-theme="dark"] :is(.btn--ghost, .btn--ghost-dark, .paper-arrow, .tool-btn, .file-link, .panel-close, .video-link, .dialog__close, .route-sheet__remove, .number-tile, .answer-input):hover:not(:disabled) {
+    background: var(--night-hover);
+    border-color: #6981A6;
+  }
+  html[data-theme="dark"] .number-tile.is-disabled { background: var(--night-recess); }
+  html[data-theme="dark"] .number-tile__num { background: var(--night-recess); color: var(--ink-soft); }
+  html[data-theme="dark"] .route-sheet__remove { color: var(--coral-paper); }
+  html[data-theme="dark"] .route-sheet__remove:hover { background: var(--night-error); border-color: #865764; }
+  html[data-theme="dark"] .variant-card__action { background: var(--night-control); border-color: var(--night-line-soft); color: var(--ink-soft); }
+  html[data-theme="dark"] .variant-card__action:hover { background: var(--night-hover); color: var(--ink); }
+  html[data-theme="dark"] .variant-card.is-picked .variant-card__action { background: var(--level-tint); color: var(--level-paper); border-color: var(--night-line); }
+  html[data-theme="dark"] .route-token__index { background: var(--night-recess); color: var(--level-paper); }
+  html[data-theme="dark"] .route-tray__actions .btn--primary:disabled { background: var(--night-control); color: var(--ink-faint); box-shadow: none; }
+  html[data-theme="dark"] :is(.tool-btn.is-active, .empty-shelf__icon, .correct-answer) { background: var(--night-selected); color: var(--night-selected-text); border-color: var(--night-line); }
+  html[data-theme="dark"] :is(.scratchpad, .tutor-panel) { background: var(--night-recess); border-color: var(--night-line-soft); }
+  html[data-theme="dark"] :is(.work-paper__foot, .route-sheet__foot) { background: var(--paper); border-top-color: var(--night-line-soft); }
+  html[data-theme="dark"] .task-files { border-top-color: var(--night-line-soft); }
+  html[data-theme="dark"] :is(.reveal-btn, .correct-answer__label, .video-link > .icon:first-child, .rich a, .report-task__content a) { color: var(--night-link); }
+  html[data-theme="dark"] .reveal-btn:hover { background: var(--night-hover); }
+  html[data-theme="dark"] :is(.answer-input, .scratchpad textarea):focus { border-color: #8EADE3; box-shadow: 0 0 0 3px rgba(142, 173, 227, 0.18); }
+
+  /* Условия, код, таблицы и маркер. Изображения не инвертируются. */
+  html[data-theme="dark"] :is(.rich blockquote, .rich code, .rich th, .report-task__content th, .report-answer__table th) { background: var(--night-control); color: var(--ink); }
+  html[data-theme="dark"] :is(.rich pre, .report-task__content pre, .rich table, .report-task__content table) { background: var(--night-recess); color: var(--ink); }
+  html[data-theme="dark"] .rich pre code { background: transparent; color: inherit; }
+  html[data-theme="dark"] .rich td.filled { background: var(--night-hover); }
+  html[data-theme="dark"] :is(.rich td, .rich th, .report-task__content td, .report-task__content th, .report-answer__table th, .report-answer__table td) { border-color: var(--night-line); }
+  html[data-theme="dark"] .user-mark { background: #6A5527; color: #FFF0BE; }
+  html[data-theme="dark"] .task-content.is-marker-active::selection,
+  html[data-theme="dark"] .task-content.is-marker-active *::selection { background: #6A5527; color: #FFF0BE; }
+  /* Контентные графики сохраняют цвета и читаемость. Приглушаем белую подложку,
+     не изменяя оригинальные файлы и не инвертируя цветовые обозначения. */
+  html[data-theme="dark"] :is(.rich img, .report-task__content img) { background: #C0C9D7; border-color: var(--night-line); }
+  html[data-theme="dark"] :is(.rich img, .report-task__content img, .variant-card__media img):not([data-image-loading]) { filter: brightness(0.82); }
+
+  /* Предпросмотр отчёта. Печатный и скачанный документ остаётся светлым. */
+  html[data-theme="dark"] .report-doc :is(.report-doc__logo, .report-doc__title, .report-meta dd, .report-summary__card strong, .report-doc__notice strong, .report-step__heading h2, .report-files span, .report-work__title, .report-answer__value, .report-answer__field strong, .report-answer__table td, .report-attempt__answer) { color: var(--ink); }
+  html[data-theme="dark"] .report-doc :is(.report-doc__kind, .report-meta dt, .report-doc__subtitle, .report-summary__label, .report-summary__note, .report-doc__notice, .report-step__meta, .report-task__content, .report-files, .report-answer__field small, .report-answer__empty, .report-solution__text, .report-attempts-none, .report-attempts__title, .report-attempt, .report-attempt__time, .report-step__times, .report-doc__foot) { color: var(--ink-soft); }
+  html[data-theme="dark"] .report-doc .report-task__content { color: var(--ink); }
+  html[data-theme="dark"] .report-doc .report-step__label { color: var(--night-link); }
+  html[data-theme="dark"] .report-doc :is(.report-meta, .report-summary, .report-summary__card, .report-doc__notice, .report-step, .report-step__head, .report-step__block, .report-answer, .report-solution, .report-attempts, .report-doc__foot) { border-color: var(--night-line-soft); }
+  html[data-theme="dark"] .report-doc :is(.report-answer__field, .report-attempt__num, .report-step__num) { background: var(--night-control); color: var(--ink-soft); border-color: var(--night-line); }
+  html[data-theme="dark"] .report-doc :is(.report-status--completed, .report-verdict--correct) { background: var(--night-success); color: var(--mint-paper); }
+  html[data-theme="dark"] .report-doc .report-status--draft { background: var(--night-warning); color: var(--amber-paper); }
+  html[data-theme="dark"] .report-doc .report-verdict--wrong { background: var(--night-error); color: var(--coral-paper); }
+  html[data-theme="dark"] .report-doc :is(.report-verdict--pending, .report-verdict--empty) { background: var(--night-control); color: var(--ink-soft); }
+  html[data-theme="dark"] .report-doc .report-summary__card--correct strong,
+  html[data-theme="dark"] .report-doc .report-attempt__tone--correct { color: var(--mint-paper); }
+  html[data-theme="dark"] .report-doc .report-summary__card--wrong strong,
+  html[data-theme="dark"] .report-doc .report-attempt__tone--wrong { color: var(--coral-paper); }
+  html[data-theme="dark"] .report-doc .report-summary__card--unchecked strong { color: var(--amber-paper); }
+  html[data-theme="dark"] .report-image-missing { background: var(--night-error); color: var(--coral-paper); border-color: #865764; }
+  html[data-theme="dark"] .report-doc__logo span { background: var(--night-selected); color: var(--night-selected-text); }
+
+  /* Скелетоны используют те же поверхности, что и готовый интерфейс. */
+  html[data-theme="dark"] .sk-card .variant-card__media { background: var(--night-control); }
+  html[data-theme="dark"] img[data-image-loading] { background: var(--sk-paper-tone); }
+}
