@@ -2,6 +2,7 @@ import { checkAnswer, difficultyLabel, formatCorrectAnswer, normalizeAnswer, pic
 import { mountMarkdown } from "./markdown.js";
 import { REPORT_SCHEMA, answerShapeOf, formatStudentAnswer, makeReportStep, normalizeReportSnapshot, sanitizeStudentLabel, stepOutcome, summarizeReportSteps } from "./report.js";
 import { parseRoute, routeHash, taskHash } from "./router.js";
+import { renderGuide } from "./guide.js";
 import { loadingHtml, numberGridSkeleton, finishSkeleton, markLoadingImage, printLoadingHtml } from "./skeleton.js";
 
 /* ───────────────────────── Константы и состояние ───────────────────────── */
@@ -271,8 +272,10 @@ function updateChrome() {
   const doneCount = document.getElementById("side-done-count");
   if (routeCount) routeCount.textContent = String(state.route.length);
   if (doneCount) doneCount.textContent = String(Object.values(state.progress).filter((item) => item?.status === "correct").length);
-  const reportActive = parseRoute(location.hash).name === "report";
-  for (const [id, active] of [["nav-route", !reportActive], ["nav-report", reportActive], ["mobile-report", reportActive]]) {
+  const section = parseRoute(location.hash).name;
+  const reportActive = section === "report";
+  const guideActive = section === "guide";
+  for (const [id, active] of [["nav-route", !reportActive && !guideActive], ["nav-report", reportActive], ["mobile-report", reportActive], ["nav-guide", guideActive], ["mobile-guide", guideActive]]) {
     const node = document.getElementById(id);
     if (!node) continue;
     node.classList.toggle("is-active", active);
@@ -2224,6 +2227,10 @@ async function render() {
   }
   if (route.name === "report") {
     await renderReport();
+    return;
+  }
+  if (route.name === "guide") {
+    await renderGuide({ route, main, numbers: state.catalog.numbers, showLoading, clearLoading, updateChrome, openPractice: applyBuilderNumber });
     return;
   }
   if (route.name === "run") {
