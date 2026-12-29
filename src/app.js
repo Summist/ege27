@@ -351,7 +351,7 @@ function renderFatal(message) {
 
 function renderNotFound(message = "Такой страницы или задания нет.") {
   clearLoading();
-  main.innerHTML = `<div class="not-found"><div class="not-found__card"><span class="eyebrow">EGE27 · маршрут</span><h1>Здесь пока пусто</h1><p>${escapeHtml(message)}</p><a class="btn btn--primary" href="#/route">${icon("route")}<span>К маршруту</span></a></div></div>`;
+  main.innerHTML = `<div class="not-found"><div class="not-found__card"><span class="eyebrow">ZHDANOV27 · маршрут</span><h1>Здесь пока пусто</h1><p>${escapeHtml(message)}</p><a class="btn btn--primary" href="#/route">${icon("route")}<span>К маршруту</span></a></div></div>`;
   updateChrome();
 }
 
@@ -934,7 +934,7 @@ function reportDocumentHtml(model) {
     <div class="report-steps">${model.steps.map((step, index) => reportStepHtml(step, index)).join("")}</div>
     <footer class="report-doc__foot">
       <p>Отчёт сформирован локально в браузере. Эталонные ответы и разборы в отчёт не включаются: преподаватель видит условие, ответ и решение ученика, вердикт и время. Проверка по эталону локальной копии банка не является официальной оценкой.</p>
-      <p>EGE27 · ${escapeHtml(generatedLabel)}</p>
+      <p>ZHDANOV27 · ${escapeHtml(generatedLabel)}</p>
     </footer>
   </article>`;
 }
@@ -1100,8 +1100,8 @@ async function buildStandaloneReportHtml() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="EGE27">
-<title>Отчёт по маршруту — EGE27</title>
+<meta name="generator" content="ZHDANOV27">
+<title>Отчёт по маршруту — ZHDANOV27</title>
 <style>${css}</style>
 </head>
 <body class="report-export">
