@@ -505,3 +505,24 @@
     html[data-theme] .builder .route-tray {width:100%;margin-top:14px;bottom:10px;padding:11px 12px;}
   }
 }
+
+/* Floating scroll shortcut, clear of the route dock and modal overlays. */
+@media screen {
+  .back-to-top {
+    position:fixed;right:max(22px,env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));z-index:42;
+    display:grid;place-items:center;width:50px;height:50px;padding:0;
+    border:1px solid var(--idea-line);border-radius:var(--radius-control);
+    background:var(--surface-selected);color:var(--accent-text);
+    box-shadow:0 6px 18px rgb(0 0 0 / .18);
+    cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px) scale(.94);
+    transition:opacity var(--motion-enter) var(--ease-enter),transform var(--motion-enter) var(--ease-enter),visibility var(--motion-enter),background-color var(--motion-ui) var(--ease-ui);
+  }
+  .back-to-top.is-visible {opacity:1;visibility:visible;pointer-events:auto;transform:none;}
+  body:has(.route-tray) .back-to-top {bottom:calc(124px + env(safe-area-inset-bottom));}
+  body:has(dialog[open],#mobile-menu:not([hidden])) .back-to-top {opacity:0;visibility:hidden;pointer-events:none;}
+  .back-to-top:active {transform:scale(.94);}
+  @media(hover:hover) and (pointer:fine){.back-to-top:hover{background:var(--idea-bg);}}
+  @media(max-width:599px){.back-to-top{right:max(12px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:46px;height:46px;}body:has(.route-tray) .back-to-top{bottom:calc(108px + env(safe-area-inset-bottom));}}
+  @media(prefers-reduced-motion:reduce){.back-to-top{transition:none;transform:none;}}
+}
+@media print{.back-to-top{display:none!important;}}

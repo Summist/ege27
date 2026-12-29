@@ -8,6 +8,7 @@ import {openRouteGenerator} from "./random-route.js";
 import {animateTheme,settleThemeTransition,motionPreset} from "./motion-tokens.js";
 import { initInteractions, captureInteractions } from "./interaction-motion.js";
 import { createCoach } from "./coach.js";
+import { bindBackToTop } from "./back-to-top.js";
 import { updateRouteSignal } from "./route-signal.js";
 import { mascotHtml, bitMarkHtml } from "./mascot.js";
 import { loadingHtml, numberGridSkeleton, finishSkeleton, markLoadingImage, printLoadingHtml } from "./skeleton.js";
@@ -1271,6 +1272,7 @@ function bindMobileMenu() {
 }
 
 function bindStaticEvents() {
+  bindBackToTop(main);
   bindMobileMenu();
   document.querySelectorAll("[data-theme-choice]").forEach((button) => {
     button.addEventListener("click", () => applyTheme(button.dataset.themeChoice,true,button));
