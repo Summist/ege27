@@ -108,3 +108,17 @@ test("Термины выделяются только в проверенных
  assert.doesNotMatch(definitionHtml("Граф <script> — схема.",1),/<script>/);
  for(const c of ["01","02-05","06-10","11-15","16-20","21-24","25-27"]){const chapters=JSON.parse(readFileSync(new URL("../src/data/theory/"+c+".json",import.meta.url),"utf8"));for(const chapter of chapters)assert.ok(chapter.sections.some(section=>section.paragraphs.some(p=>definitionHtml(p,chapter.number).includes('theory-definition'))),"Номер "+chapter.number);}
 });
+
+import {COACH_TOURS,normalizeCoachState,coachPlacement,coachKind} from "../src/coach.js";
+test("Бит ведёт отдельные экскурсии по разделам и запоминает только известные экраны",()=>{
+ assert.deepEqual(normalizeCoachState(null),{auto:true,seen:{}});
+ assert.deepEqual(normalizeCoachState({auto:false,seen:{home:true,chapter:true,foo:true,task:1}}),{auto:false,seen:{home:true,chapter:true}});
+ for(const name of ["home","chapter","builder","task","report","report-empty","numbers","not-found"])assert.ok(COACH_TOURS[name].length && COACH_TOURS[name].every(s=>s.title&&s.text&&s.targets.length));
+ assert.equal(coachKind({name:"guide",number:1},{querySelector:s=>s===".study-reader"}),"chapter");
+ assert.equal(coachKind({name:"guide",number:27},{querySelector:()=>null}),null);
+});
+test("Положение панели Бита не выходит за пределы экрана и не закрывает цель, когда есть место",()=>{
+ const t={left:100,right:250,top:80,bottom:120};let p=coachPlacement(t,345,300,1200,800);assert.ok(p.left>=t.right);
+ p=coachPlacement({left:20,right:300,top:80,bottom:125},296,275,320,800,65);assert.ok(p.left>=12&&p.left+296<=308&&p.top>=125);
+ p=coachPlacement(null,296,275,320,800,65);assert.ok(p.left>=12&&p.top+275<=788);
+});

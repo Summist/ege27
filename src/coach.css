@@ -1,0 +1,36 @@
+/* Bit is a non-modal, optional guide. The highlighted control remains interactive. */
+.bit-help-desktop {margin-top:7px;min-height:44px;gap:12px;border:1px solid var(--surface-border)!important;border-radius:var(--radius-control)!important;color:var(--ink-soft)!important;}
+.bit-help-desktop:hover,.bit-help-desktop[aria-expanded=true] {color:var(--accent-text)!important;background:var(--surface-selected)!important;}
+.bit-help-desktop svg,.bit-help-mobile svg {color:var(--accent-text);flex-shrink:0;}
+.bit-help-mobile {min-width:44px;min-height:44px;}
+.bit-help-desktop:disabled,.bit-help-mobile:disabled {opacity:.48;}
+.bit-coach-host[hidden],.bit-coach-spotlight[hidden] {display:none!important;}
+.bit-coach-host {position:fixed;inset:0;z-index:175;pointer-events:none;}
+body:has(dialog[open])>.bit-coach-host,body:has(#mobile-menu:not([hidden]))>.bit-coach-host {visibility:hidden;}
+.bit-coach-spotlight {position:fixed;border:2px solid var(--accent-text);border-radius:var(--radius-control);pointer-events:none;outline:3px solid color-mix(in srgb,var(--signal) 25%,transparent);transition:opacity 160ms ease;}
+.bit-coach {pointer-events:auto;position:fixed;width:min(345px,calc(100vw - 24px));max-height:calc(100dvh - 100px);overflow:auto;padding:16px;background:var(--paper);color:var(--ink);border:1px solid var(--idea-line,var(--surface-border));border-radius:var(--radius-card);box-shadow:0 12px 40px rgb(5 4 14 / .27);outline:none;animation:bit-coach-enter 240ms var(--ease-out) both;}
+@keyframes bit-coach-enter{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:none}}
+.bit-coach__header {display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.bit-coach__avatar {display:grid;place-items:center;flex-shrink:0;width:54px;height:54px;border-radius:14px;background:var(--surface-selected);}
+.bit-coach__avatar .bit-mark {width:49px;height:49px;}
+.bit-coach__name {flex:1;display:grid;gap:1px;min-width:0;}
+.bit-coach__name strong {font-size:18px;line-height:1.2;font-weight:750;}
+.bit-coach__name span {font-size:var(--type-caption);color:var(--ink-faint);line-height:1.35;}
+.bit-coach__close {display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;background:transparent;color:var(--ink-soft);border:1px solid transparent;border-radius:var(--radius-control);}
+.bit-coach__close:hover {background:var(--surface-hover);color:var(--ink);}
+.bit-coach__message h2 {font-size:21px;line-height:1.2;letter-spacing:-.025em;margin:0 0 7px;font-weight:750;}
+.bit-coach__message p {font-size:var(--type-body);line-height:1.5;margin:0;color:var(--ink-soft);overflow-wrap:anywhere;}
+.bit-coach__progress {max-width:165px;margin:12px 0 7px;}
+.bit-coach__progress .route-signal {height:29px;max-height:29px;width:100%;}
+.bit-coach__controls {display:flex;align-items:center;justify-content:space-between;gap:7px;}
+.bit-coach__controls .btn {padding:8px 13px;min-height:44px;white-space:nowrap;}
+.bit-coach__controls .btn--primary {margin-left:auto;}
+.bit-coach__skip,.bit-coach__auto {border:0;background:transparent;color:var(--ink-soft);border-radius:7px;text-align:left;font-size:var(--type-label);line-height:1.3;min-height:44px;padding:6px 3px;}
+.bit-coach__skip:hover,.bit-coach__auto:hover {color:var(--accent-text);text-decoration:underline;text-underline-offset:3px;}
+.bit-coach__auto {font-size:var(--type-caption);min-height:32px;margin-top:3px;}
+.bit-coach-host--inline {position:static;inset:auto;visibility:visible;pointer-events:auto;padding:0 0 12px;}
+.bit-coach--inline {position:relative;inset:auto!important;margin:0;width:100%;max-height:none;box-shadow:none;background:var(--surface-recess);}
+.bit-coach__numbers-help {font-size:var(--type-label);min-height:44px;margin:0 0 12px;}
+@media(max-width:599px){.bit-coach {padding:13px;width:min(345px,calc(100vw - 24px));max-height:calc(100dvh - 90px);}.bit-coach--inline {width:100%;max-height:none;}.bit-coach__avatar {width:45px;height:45px;}.bit-coach__avatar .bit-mark {width:42px;height:42px;}.bit-coach__message h2 {font-size:19px;}.bit-coach__message p {font-size:14px;}.bit-coach__progress {margin:9px 0 5px;}.bit-coach__controls .btn {padding:8px 10px;}.bit-coach__skip {font-size:13px;}}
+@media(prefers-reduced-motion:reduce){.bit-coach{animation:none}.bit-coach-spotlight{transition:none}}
+@media print{.bit-coach-host,.bit-help-desktop,.bit-help-mobile,.bit-coach__numbers-help{display:none!important}}

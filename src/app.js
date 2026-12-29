@@ -4,6 +4,7 @@ import { REPORT_SCHEMA, answerShapeOf, formatStudentAnswer, makeReportStep, norm
 import { parseRoute, routeHash, taskHash } from "./router.js";
 import { renderGuide } from "./guide.js";
 import { paintContent, showSkeleton } from "./motion.js";
+import { createCoach } from "./coach.js";
 import { updateRouteSignal } from "./route-signal.js";
 import { mascotHtml, bitMarkHtml } from "./mascot.js";
 import { loadingHtml, numberGridSkeleton, finishSkeleton, markLoadingImage, printLoadingHtml } from "./skeleton.js";
@@ -11,6 +12,7 @@ import { loadingHtml, numberGridSkeleton, finishSkeleton, markLoadingImage, prin
 /* ───────────────────────── Константы и состояние ───────────────────────── */
 
 const main = document.getElementById("main-content");
+const coach = createCoach(main);
 const toastNode = document.getElementById("toast");
 
 const KEYS = Object.freeze({
@@ -422,7 +424,7 @@ function openNumberDialog() {
   renderNumberDialogs();
   const dialog = document.getElementById("number-dialog");
   if (dialog && !dialog.open) dialog.showModal();
-
+  coach.numbers(dialog);
 }
 
 function openAddDialog() {
@@ -1347,7 +1349,7 @@ function bindStaticEvents() {
   main.addEventListener("pointerup", handleMarkerSelection);
 
   window.addEventListener("hashchange", () => {
-
+    coach.navigation();
     state.pendingSelection = null;
     state.scrollTutor = false;
     if (parseRoute(location.hash).name !== "report") state.reportView = "auto";
@@ -2260,6 +2262,12 @@ function handleMainSubmit(event) {
 /* ───────────────────────── Роутер и запуск ───────────────────────── */
 
 async function render() {
+  const hash = location.hash;
+  await renderPage();
+  if (hash === location.hash && state.catalog) coach.page(parseRoute(hash));
+}
+
+async function renderPage() {
   const route = parseRoute(location.hash);
   if (!state.catalog) {
     if (state.catalogLoading) showLoading(route.name === "guide" && route.number === 0 ? "guide-index" : route.name === "guide" && route.number > 0 ? "guide-pilot" : route.name);
