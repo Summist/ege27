@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {normalizeLearning, emptyLearning, completedCount, chapterStatus} from "../src/learning.js";
 import {EDGES,edgeWeight,pathWeight,graphLabHtml,traceLabHtml} from "../src/graph-lab.js";
+import {loadingHtml} from "../src/skeleton.js";
 test("прогресс очищает ошибочные данные, не считает открытие главы изучением",()=>{
  const value=normalizeLearning({chapters:{1:{total:9,done:[0,0,8,9,-1,"1"],current:8},2:{total:2,done:[0,1],current:10},3:{total:0,done:[0]},28:{total:1,done:[0]}},last:1});
  assert.deepEqual(value.chapters[1],{total:9,done:[0,8],current:8});
@@ -20,6 +21,11 @@ test("матрица симметрична и пути используют т�
  assert.equal((graphLabHtml().match(/data-cell=/g)||[]).length,16);
  assert.equal((graphLabHtml().match(/data-edge=/g)||[]).length,4);
  assert.equal((traceLabHtml().match(/data-trace-line=/g)||[]).length,4);
+});
+test("скелетоны главной и пилотной главы соответствуют макету и не интерактивны",()=>{
+ assert.match(loadingHtml("guide-index"),/study-hero/);
+ assert.match(loadingHtml("guide-pilot"),/study-reader__layout/);
+ assert.doesNotMatch(loadingHtml("guide-pilot"),/<(button|input|a)\b|tabindex=/);
 });
 
 import {loadConceptLab,conceptLabHtml,conceptSceneHtml} from "../src/concept-lab.js";
@@ -64,4 +70,41 @@ test("тексты лабораторий не превращаются в HTML 
  const html=conceptLabHtml(l);
  assert.doesNotMatch(html,/<script>|<img>/);
  assert.match(html,/&lt;script&gt;/);
+});
+
+import {mascotHtml,bitMarkHtml} from "../src/mascot.js";
+import {readFileSync} from "node:fs";
+test("Бит использует общую геометрию в уникальных позах и не добавляет внешних ресурсов",()=>{
+ const poses=["idle","guide","search","report","lost","repair","happy","think","route"];
+ const views=poses.map(p=>mascotHtml(p));
+ assert.equal(new Set(views).size,poses.length);
+ for(const [i,svg] of views.entries()){assert.ok(svg.includes(`data-bit-pose="${poses[i]}"`));assert.match(svg,/aria-hidden="true"/);assert.match(svg,/bit-head/);assert.doesNotMatch(svg,/<image|<script|href=/);}
+ assert.equal(mascotHtml("<script>"),mascotHtml("idle"));
+ assert.notEqual(bitMarkHtml("happy"),bitMarkHtml("focus"));
+ assert.match(readFileSync(new URL("../src/404.html",import.meta.url),"utf8"),/data-bit-pose="lost"/);
+});
+
+test("дизайн-токены дают читаемый основной текст и акцент в обеих темах",()=>{
+ const css=readFileSync(new URL("../src/design-tokens.css",import.meta.url),"utf8");
+ const colors=Object.fromEntries([...css.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map(m=>[m[1],m[2]]));
+ const L=hex=>hex.slice(1).match(/../g).map(s=>parseInt(s,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+ for(const [a,b] of [["signal","signal-ink"],["signal-text-light","neutral-25"],["neutral-950","neutral-25"],["neutral-600","neutral-50"],["neutral-400","neutral-850"],["neutral-300","neutral-900"]]){const x=L(colors[a]),y=L(colors[b]);assert.ok((Math.max(x,y)+.05)/(Math.min(x,y)+.05)>=4.5,`${a} / ${b}`);}
+});
+
+import {routePosition,routeSignalHtml} from "../src/route-signal.js";
+import {definitionHtml} from "../src/theory.js";
+test("Мотив маршрута отражает реальный прогресс и не выходит за пределы",()=>{
+ assert.deepEqual(routePosition(0,9),{ratio:0,x:8,y:34});
+ assert.deepEqual(routePosition(9,9),{ratio:1,x:140,y:12});
+ assert.deepEqual(routePosition(12,9),routePosition(9,9));
+ assert.deepEqual(routePosition(1,0),routePosition(0,9));
+ assert.ok(routePosition(1,9).x>8);
+ assert.match(routeSignalHtml(3,6),/stroke-dasharray="50.00 100"/);
+ assert.doesNotMatch(routeSignalHtml(NaN,0),/NaN|Infinity/);
+});
+test("Термины выделяются только в проверенных определениях, а текст безопасно экранируется",()=>{
+ assert.match(definitionHtml("Граф — схема. Путь — цепочка.",1),/<strong class="theory-definition">Граф<\/strong>/);
+ assert.match(definitionHtml("Граф — схема.",2),/^Граф — схема\.$/);
+ assert.doesNotMatch(definitionHtml("Граф <script> — схема.",1),/<script>/);
+ for(const c of ["01","02-05","06-10","11-15","16-20","21-24","25-27"]){const chapters=JSON.parse(readFileSync(new URL("../src/data/theory/"+c+".json",import.meta.url),"utf8"));for(const chapter of chapters)assert.ok(chapter.sections.some(section=>section.paragraphs.some(p=>definitionHtml(p,chapter.number).includes('theory-definition'))),"Номер "+chapter.number);}
 });

@@ -1,8 +1,8 @@
 .guide-page {
-  --guide-border: #DCE4EF;
-  --guide-panel: #EEF3FA;
-  --guide-selected: #E3EBFB;
-  --guide-selection: #214D9F;
+  --guide-border: var(--neutral-150);
+  --guide-panel: var(--neutral-50);
+  --guide-selected: var(--neutral-100);
+  --guide-selection: var(--neutral-700);
   --guide-result: #E0F2EC;
   width: min(100%, 1120px);
   margin: 0 auto;

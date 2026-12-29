@@ -3,6 +3,9 @@ import { mountMarkdown } from "./markdown.js";
 import { REPORT_SCHEMA, answerShapeOf, formatStudentAnswer, makeReportStep, normalizeReportSnapshot, sanitizeStudentLabel, stepOutcome, summarizeReportSteps } from "./report.js";
 import { parseRoute, routeHash, taskHash } from "./router.js";
 import { renderGuide } from "./guide.js";
+import { paintContent, showSkeleton } from "./motion.js";
+import { updateRouteSignal } from "./route-signal.js";
+import { mascotHtml, bitMarkHtml } from "./mascot.js";
 import { loadingHtml, numberGridSkeleton, finishSkeleton, markLoadingImage, printLoadingHtml } from "./skeleton.js";
 
 /* ───────────────────────── Константы и состояние ───────────────────────── */
@@ -271,7 +274,9 @@ function updateChrome() {
   const routeCount = document.getElementById("side-route-count");
   const doneCount = document.getElementById("side-done-count");
   if (routeCount) routeCount.textContent = String(state.route.length);
-  if (doneCount) doneCount.textContent = String(Object.values(state.progress).filter((item) => item?.status === "correct").length);
+  const correctlySolved = state.route.filter(id => state.progress[id]?.status === "correct").length;
+  if (doneCount) doneCount.textContent = String(correctlySolved);
+  updateRouteSignal(document.getElementById("side-route-signal"), correctlySolved, state.route.length);
   const section = parseRoute(location.hash).name;
   const reportActive = section === "report";
   const guideActive = section === "guide";
@@ -294,7 +299,7 @@ function applyTheme(theme, persist = true) {
   const next = theme === "light" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", next);
   document.documentElement.style.colorScheme = next;
-  document.getElementById("theme-color-meta")?.setAttribute("content", next === "light" ? "#F3F5F8" : "#101B3D");
+  document.getElementById("theme-color-meta")?.setAttribute("content", next === "light" ? "#F5F3FA" : "#171622");
   document.querySelectorAll("[data-theme-choice]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.themeChoice === next));
   });
@@ -315,7 +320,7 @@ function toggleTheme() {
 
 function showLoading(kind) {
   main.setAttribute("aria-busy", "true");
-  main.innerHTML = loadingHtml(kind);
+  if(main.querySelector(":scope > [data-skeleton]")?.dataset.skeleton !== kind) showSkeleton(main,loadingHtml(kind));
   updateChrome();
 }
 
@@ -345,13 +350,13 @@ function setExportBusy(button, label) {
 
 function renderFatal(message) {
   clearLoading();
-  main.innerHTML = `<div class="boot-screen"><div class="boot-card boot-card--error"><h1>Не удалось открыть задания</h1><p>${escapeHtml(message)}</p><p>Проверь, что сайт запущен через локальный сервер и файлы данных лежат рядом с index.html.</p><button class="btn btn--primary" type="button" id="boot-retry">Попробовать снова</button></div></div>`;
+  paintContent(main, `<div class="boot-screen"><div class="boot-card boot-card--error">${mascotHtml("repair")}<h1>Бит чинит соединение</h1><p>Не удалось открыть задания.</p><p>${escapeHtml(message)}</p><p>Проверь, что сайт запущен через локальный сервер и файлы данных лежат рядом с index.html.</p><button class="btn btn--primary" type="button" id="boot-retry">Попробовать снова</button></div></div>`);
   document.getElementById("boot-retry")?.addEventListener("click", () => boot());
 }
 
 function renderNotFound(message = "Такой страницы или задания нет.") {
   clearLoading();
-  main.innerHTML = `<div class="not-found"><div class="not-found__card"><span class="eyebrow">ZHDANOV27 · маршрут</span><h1>Здесь пока пусто</h1><p>${escapeHtml(message)}</p><a class="btn btn--primary" href="#/route">${icon("route")}<span>К маршруту</span></a></div></div>`;
+  paintContent(main, `<div class="not-found"><div class="not-found__card bit-404"><div class="bit-404__scene"><span aria-hidden="true">4</span>${mascotHtml("lost")}<span aria-hidden="true">4</span></div><div class="bit-404__code">404</div><h1>Бит сбился с маршрута</h1><p>Даже у алгоритмов случаются тупики. ${escapeHtml(message)}</p><div class="bit-404__actions"><a class="btn btn--primary" href="#/guide">Вернуться к теории</a><a class="btn btn--ghost-dark" href="#/route">К маршруту</a></div></div></div>`);
   updateChrome();
 }
 
@@ -393,7 +398,7 @@ function renderNumberDialogs() {
       if (!grid) continue;
       if (state.catalogLoading) {
         grid.setAttribute("aria-busy", "true");
-        grid.innerHTML = numberGridSkeleton();
+        showSkeleton(grid,numberGridSkeleton());
       } else {
         grid.removeAttribute("aria-busy");
         grid.innerHTML = `<p role="status">Не удалось загрузить каталог. Закрой окно и попробуй снова на странице.</p>`;
@@ -409,14 +414,15 @@ function renderNumberDialogs() {
       <div class="number-grid">${items.map((entry) => numberTileHtml(entry, mode)).join("")}</div>
     </section>`;
   }).join("");
-  if (numberGrid) numberGrid.innerHTML = grouped("number");
-  if (addGrid) addGrid.innerHTML = grouped("add");
+  if (numberGrid) paintContent(numberGrid, grouped("number"));
+  if (addGrid) paintContent(addGrid, grouped("add"));
 }
 
 function openNumberDialog() {
   renderNumberDialogs();
   const dialog = document.getElementById("number-dialog");
   if (dialog && !dialog.open) dialog.showModal();
+
 }
 
 function openAddDialog() {
@@ -968,13 +974,13 @@ function reportPageHtml(model) {
 }
 
 function emptyReportHtml() {
-  return `<div class="report-page report-page--empty"><div class="report-empty"><span class="eyebrow">Для преподавателя</span><h1>Отчёт пока не из чего собрать</h1><p>Собери маршрут на полке или заверши его — здесь появится подробный отчёт с условиями заданий, твоими ответами, решениями и вердиктами.</p><a class="btn btn--primary" href="#/route">${icon("route", 18)}<span>К маршруту</span></a></div></div>`;
+  return `<div class="report-page report-page--empty"><div class="report-empty bit-report-empty">${mascotHtml("report")}<div><h1>Бит уже приготовил блокнот</h1><p>Пока записывать нечего. Собери маршрут или заверши его, и здесь появится отчёт с заданиями, ответами, решениями и вердиктами.</p><a class="btn btn--primary" href="#/route">${icon("route", 18)}<span>К маршруту</span></a></div></div></div>`;
 }
 
 function paintReport(model) {
   state.reportModel = model;
   clearLoading();
-  main.innerHTML = reportPageHtml(model);
+  paintContent(main, reportPageHtml(model));
   model.steps.forEach((step, index) => {
     mountMarkdown(main.querySelector(`[data-report-condition="${index}"]`), step.conditionMarkdown || "");
   });
@@ -992,7 +998,7 @@ async function renderReport() {
   if (mode === "empty") {
     state.reportModel = null;
     clearLoading();
-    main.innerHTML = emptyReportHtml();
+    paintContent(main, emptyReportHtml());
     updateChrome();
     state.rendered = true;
     applyPendingFocus();
@@ -1012,7 +1018,7 @@ async function renderReport() {
   if (!model) {
     state.reportModel = null;
     clearLoading();
-    main.innerHTML = emptyReportHtml();
+    paintContent(main, emptyReportHtml());
     updateChrome();
     return;
   }
@@ -1341,9 +1347,11 @@ function bindStaticEvents() {
   main.addEventListener("pointerup", handleMarkerSelection);
 
   window.addEventListener("hashchange", () => {
+
     state.pendingSelection = null;
     state.scrollTutor = false;
     if (parseRoute(location.hash).name !== "report") state.reportView = "auto";
+    updateChrome();
     render();
   });
 
@@ -1478,7 +1486,7 @@ function variantCardHtml(task) {
 
 function routeSummary() {
   const n = state.route.length;
-  if (!n) return { text: "Пока пусто", detail: "Отмечай варианты на полке — они появятся здесь по порядку." };
+  if (!n) return { text: "Пора стартовать", detail: "Бит ждёт первое задание. Отмечай варианты на полке." };
   const metas = state.route.map((id) => state.byTask.get(id)).filter(Boolean);
   const levels = new Set(metas.map((meta) => meta.level));
   const levelText = levels.size === 1 ? `${LEVEL_SHORT[metas[0].level]} уровень` : "разные уровни";
@@ -1498,7 +1506,7 @@ function routeTrayHtml() {
       ${statusMarkHtml(status, "route-token__mark")}
       <span class="route-token__x" aria-hidden="true">×</span>
     </button>`;
-  }).join("") : `<p class="route-tray__empty">${escapeHtml(summary.detail)}</p>`;
+  }).join("") : `<p class="route-tray__empty bit-route-empty">${bitMarkHtml()}<span>${escapeHtml(summary.detail)}</span></p>`;
 
   const infoInner = `<span class="route-tray__kicker">Маршрут на сегодня</span>
       <strong class="route-tray__summary" id="route-summary">${escapeHtml(summary.text)}</strong>`;
@@ -1536,7 +1544,7 @@ function builderHtml(tasks) {
 
   const numberRail = state.catalog.numbers.map((item) => `<button class="number-rail__link${item.number === state.builder.number ? " is-current" : ""}" type="button" data-action="builder-number" data-number="${item.number}" title="${escapeHtml(item.title)}" aria-label="Задание ${item.number}: ${escapeHtml(item.title)}"${item.number === state.builder.number ? ' aria-current="true"' : ""}>${item.number}</button>`).join("");
 
-  const cards = visible.length ? visible.map(variantCardHtml).join("") : `<div class="empty-shelf"><div class="empty-shelf__icon">${icon("search", 28)}</div><h2>Ничего не найдено</h2><p>Попробуй изменить запрос или сбросить фильтры — на этом уровне есть другие варианты.</p><button class="btn btn--primary" type="button" data-action="builder-reset-filters">Сбросить фильтры</button></div>`;
+  const cards = visible.length ? visible.map(variantCardHtml).join("") : `<div class="empty-shelf bit-shelf-empty">${mascotHtml("search")}<div><h2>Бит не нашёл ни одной задачи</h2><p>Даже лупа не помогла. Попробуй изменить запрос или сбросить фильтры — на полке есть другие варианты.</p><button class="btn btn--primary" type="button" data-action="builder-reset-filters">Сбросить фильтры</button></div></div>`;
 
   return `<div class="builder">
     <h1 class="sr-only">Маршрут по заданиям ЕГЭ по информатике</h1>
@@ -1602,7 +1610,7 @@ function paintBuilder() {
   const entry = state.byNumber.get(state.builder.number);
   if (!tasks || !entry) return;
   clearLoading();
-  main.innerHTML = builderHtml(tasks);
+  paintContent(main, builderHtml(tasks));
   main.querySelectorAll(".variant-card__media img").forEach(markLoadingImage);
   restoreBuilderScroll();
   updateChrome();
@@ -1696,8 +1704,8 @@ function valuesFromRecord(task, record) {
 
 function feedbackModel(status, empty = false) {
   if (empty) return { tone: "empty", text: "Сначала введи ответ." };
-  if (status === "correct") return { tone: "correct", text: "Совпало с эталоном." };
-  if (status === "wrong") return { tone: "wrong", text: "Пока не совпало. Можно исправить и проверить снова." };
+  if (status === "correct") return { tone: "correct", text: "Есть контакт! Совпало с эталоном." };
+  if (status === "wrong") return { tone: "wrong", text: "Бит верит в тебя. Пока не совпало — исправь и проверь снова." };
   return { tone: "idle", text: "" };
 }
 
@@ -1708,8 +1716,7 @@ function feedbackHtml(status) {
 
 function feedbackInner(model) {
   if (model.tone === "idle") return "";
-  const iconName = model.tone === "correct" ? "check" : model.tone === "wrong" ? "close" : "";
-  return `${iconName ? icon(iconName, 17) : ""}<span>${escapeHtml(model.text)}</span>`;
+  return `${bitMarkHtml(model.tone === "correct" ? "happy" : model.tone === "wrong" ? "focus" : "search")}<span>${escapeHtml(model.text)}</span>`;
 }
 
 function answerFieldsHtml(task, values) {
@@ -1886,7 +1893,7 @@ function paintRun(task, options = {}) {
   state.currentTask = task;
   state.runTaskId = task.id;
   clearLoading();
-  main.innerHTML = runHtml(task);
+  paintContent(main, runHtml(task));
   mountRunContent(task);
   updateChrome();
   state.rendered = true;
@@ -2255,7 +2262,7 @@ function handleMainSubmit(event) {
 async function render() {
   const route = parseRoute(location.hash);
   if (!state.catalog) {
-    if (state.catalogLoading) showLoading(route.name === "guide" && route.number === 0 ? "guide-index" : route.name);
+    if (state.catalogLoading) showLoading(route.name === "guide" && route.number === 0 ? "guide-index" : route.name === "guide" && route.number > 0 ? "guide-pilot" : route.name);
     return;
   }
   if (route.name === "builder") {
@@ -2295,7 +2302,7 @@ async function boot() {
     bindStaticEvents();
   }
   const initialRoute = parseRoute(location.hash);
-  showLoading(initialRoute.name === "guide" && initialRoute.number === 0 ? "guide-index" : initialRoute.name);
+  showLoading(initialRoute.name === "guide" && initialRoute.number === 0 ? "guide-index" : initialRoute.name === "guide" && initialRoute.number > 0 ? "guide-pilot" : initialRoute.name);
   applyTheme(currentTheme(), false);
   renderNumberDialogs();
   try {

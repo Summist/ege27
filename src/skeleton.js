@@ -98,14 +98,19 @@ function guide() {
 }
 
 function guideIndex() {
-  return '<div class="guide-page theory-index"><header class="guide-top">' + lines(["240px","320px"],"22px") +
-    '</header><div class="guide-paper theory-index__paper"><div class="theory-index__search">' + block("210px","14px") + block("100%","46px") +
-    '</div>' + repeat(3, () => '<section class="theory-index__group">' + block("180px","20px") +
+  return '<div class="guide-page theory-index study-home"><header class="study-home__heading"><div class="sk-lines">'+block("420px","34px")+block("300px","15px")+'</div>'+block("90px","24px")+'</header>'+
+    '<div class="study-hero"><div class="study-hero__content sk-lines">'+block("120px","13px")+block("60%","44px")+lines(["95%","75%"],"15px")+block("190px","48px")+'</div><div class="study-hero__visual">'+block("100%","185px")+'</div><div class="study-hero__progress">'+block("155px","13px")+'<div class="study-progress-strip">'+repeat(27,()=>block("100%","6px"))+'</div></div></div>'+
+    '<div class="guide-paper theory-index__paper"><div class="study-catalog-head">'+lines(["150px","250px"],"18px")+block("60px","16px")+'</div><div class="study-catalog-tools"><div class="theory-index__search">'+block("100%","46px")+'</div>'+block("230px","46px")+'</div>'+
+    repeat(3, () => '<section class="theory-index__group">' + block("180px","20px") +
     repeat(5, () => '<div class="theory-index__sk-row">' + block("34px","34px") + block("74%","16px") + '</div>') + '</section>') + '</div></div>';
+}
+function guidePilot() {
+ return '<div class="guide-page study-reader"><header class="guide-top">'+lines(["130px","200px","280px"],"18px")+'</header><div class="study-reader__layout"><div class="study-chapters"><div class="study-chapter-disclosure">'+block("90%","44px")+'</div></div><div class="study-contents"><div class="chapter-progress">'+lines(["95%","60%"],"14px")+'</div><div class="study-toc-disclosure">'+block("90%","44px")+'</div></div><div class="guide-paper"><div class="sk-lines">'+block("100px","13px")+block("130px","33px")+lines(["94%","78%"],"16px")+'</div><div class="guide-example">'+block("100%","44px")+'</div><div class="sk-lines">'+block("65%","23px")+lines(["94%","100%","89%","65%"],"16px")+'</div><div class="guide-example">'+block("92%","20px")+block("90%","170px")+'</div></div></div></div>';
 }
 
 export function loadingHtml(kind = "builder") {
   if (kind === "guide-index") return wrap("guide-index", guideIndex());
+  if (kind === "guide-pilot") return wrap("guide", guidePilot());
   if (kind === "guide") return wrap("guide", guide());
   if (kind === "task" || kind === "run") return wrap("task", task());
   if (kind === "report") return wrap("report", report());

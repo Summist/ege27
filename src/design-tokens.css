@@ -1,0 +1,29 @@
+/* ZHDANOV27 — ink, paper, one signal colour. All UI themes share these tokens. */
+:root {
+  --neutral-25: #FCFBFF;
+  --neutral-50: #F5F3FA;
+  --neutral-75: #F1EFF8;
+  --neutral-100: #EAE7F3;
+  --neutral-150: #E3E0EE;
+  --neutral-200: #DCD8E9;
+  --neutral-250: #D1CDE1;
+  --neutral-300: #C3BFD7;
+  --neutral-400: #A29EB8;
+  --neutral-500: #827E98;
+  --neutral-600: #646079;
+  --neutral-700: #514D65;
+  --neutral-750: #403D54;
+  --neutral-800: #353146;
+  --neutral-850: #2B283B;
+  --neutral-900: #211F30;
+  --neutral-950: #171622;
+  --signal: #D7F85E;
+  --signal-hover: #E9FF9B;
+  --signal-ink: #22290A;
+  --signal-text-light: #536B12;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  --type-caption: 13px; --type-label: 14px; --type-body: 16px; --type-title: 26px;
+  --type-reading: 18px; --type-reading-mobile: 16px;
+  --control-height: 48px; --radius-control: 10px; --radius-card: 16px; --radius-panel: 20px;
+  --motion-fast: 160ms; --motion-enter: 240ms;
+}

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ZHDANOV27 — теория и практика ЕГЭ по информатике</title>
   <meta name="description" content="ZHDANOV27 — тренажёр по информатике: 27 номеров, 2039 вариантов, маршрут из выбранных заданий, проверка ответа, подсказки и черновик.">
-  <meta name="theme-color" id="theme-color-meta" content="#101B3D">
+  <meta name="theme-color" id="theme-color-meta" content="#171622">
   <script>
     (function () {
       try {
@@ -18,14 +18,18 @@
       }
     })();
   </script>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101B3D'/%3E%3Crect x='5' y='8' width='22' height='16' rx='4' fill='%23F8FAFD'/%3E%3Cpath d='M10 14h12M10 18h8' stroke='%23101B3D' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="assets/bit-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="fonts.generated.css">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="design-tokens.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="report.css">
   <link rel="stylesheet" href="skeleton.css">
   <link rel="stylesheet" href="theme-dark.css">
   <link rel="stylesheet" href="guide.css">
+  <link rel="stylesheet" href="experience.css">
+  <link rel="stylesheet" href="mascot.css">
+  <link rel="stylesheet" href="design-system.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Перейти к содержимому</a>
@@ -33,7 +37,7 @@
   <div class="app-shell">
     <aside class="sidebar" aria-label="Навигация и прогресс">
       <a class="brand" href="#/guide" aria-label="ZHDANOV27 — к теории">
-        <span class="brand__name" aria-hidden="true">ZHDANOV</span><span class="brand__num" aria-hidden="true">27</span>
+        <img class="brand__mark" src="assets/bit-mark.svg" width="38" height="38" alt=""><span class="brand__name" aria-hidden="true">ZHDANOV</span><span class="brand__num" aria-hidden="true">27</span>
       </a>
 
       <nav class="side-nav" aria-label="Разделы">
@@ -56,16 +60,18 @@
 
       </nav>
 
+
       <section class="side-progress" aria-label="Текущий прогресс">
         <div class="side-progress__row"><span>В маршруте</span><strong id="side-route-count">0</strong></div>
-        <div class="side-progress__row"><span>Проверено</span><strong id="side-done-count">0</strong></div>
+        <div class="side-progress__row"><span>Решено верно</span><strong id="side-done-count">0</strong></div>
+        <div id="side-route-signal" class="route-signal-host" role="progressbar" aria-label="Решённые задания текущего маршрута" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"></div>
         <p class="side-progress__note">Ответы и черновики остаются в этом браузере.</p>
       </section>
 
       <div class="side-note">
         <span class="side-note__mark" aria-hidden="true"></span>
         <p><strong>Спокойная подготовка</strong></p>
-        <p>Собери маршрут из вариантов, которые хочешь прорешать сегодня, и иди по шагам.</p>
+        <p>Собери маршрут и решай задания в своём темпе.</p>
       </div>
 
       <div class="theme-switch">
@@ -82,21 +88,13 @@
         </div>
       </div>
 
-      <div class="side-art" aria-hidden="true">
-        <svg viewBox="0 0 208 122" width="208" height="122" fill="none" focusable="false">
-          <path d="M0 78H60C84 78 88 52 116 52H206" stroke="#2BD3A5" stroke-width="3.4"/>
-          <path d="M0 91H49C77 91 82 66 118 66H206" stroke="#FFC24B" stroke-width="3.4"/>
-          <path d="M0 104H38C72 104 80 80 120 80H206" stroke="#FF7561" stroke-width="3.4"/>
-          <circle cx="110" cy="52" r="8.5" fill="#0E1938" stroke="#F8FAFD" stroke-width="3.4"/>
-        </svg>
-      </div>
-      <p class="side-foot">ZHDANOV27 · маршрут</p>
+      <p class="side-foot">ZHDANOV27 · учись шаг за шагом</p>
     </aside>
 
     <div class="workspace">
       <header class="mobile-bar">
         <a class="brand brand--mobile" href="#/guide" aria-label="ZHDANOV27 — к теории">
-          <span class="brand__name" aria-hidden="true">ZHDANOV</span><span class="brand__num" aria-hidden="true">27</span>
+          <img class="brand__mark" src="assets/bit-mark.svg" width="42" height="42" alt="">
         </a>
         <div class="mobile-bar__actions">
           <button class="theme-toggle-mobile" id="theme-toggle-mobile" type="button" aria-label="Включить светлую тему" title="Включить светлую тему">
@@ -129,7 +127,7 @@
       </header>
 
       <main id="main-content" tabindex="-1" aria-busy="true">
-<span class="sr-only" role="status">Загружаем оглавление учебника</span><div class="sk-surface sk-surface--guide-index" data-skeleton="guide-index" aria-hidden="true"><div class="guide-page theory-index"><header class="guide-top"><div class="sk-lines"><span class="sk-block " style="--sk-w:240px;--sk-h:22px"></span><span class="sk-block " style="--sk-w:320px;--sk-h:22px"></span></div></header><div class="guide-paper theory-index__paper"><div class="theory-index__search"><span class="sk-block " style="--sk-w:210px;--sk-h:14px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:46px"></span></div><section class="theory-index__group"><span class="sk-block " style="--sk-w:180px;--sk-h:20px"></span><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div></section><section class="theory-index__group"><span class="sk-block " style="--sk-w:180px;--sk-h:20px"></span><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div></section><section class="theory-index__group"><span class="sk-block " style="--sk-w:180px;--sk-h:20px"></span><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div></section></div></div></div>
+<span class="sr-only" role="status">Загружаем оглавление учебника</span><div class="sk-surface sk-surface--guide-index" data-skeleton="guide-index" aria-hidden="true"><div class="guide-page theory-index study-home"><header class="study-home__heading"><div class="sk-lines"><span class="sk-block " style="--sk-w:420px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:300px;--sk-h:15px"></span></div><span class="sk-block " style="--sk-w:90px;--sk-h:24px"></span></header><div class="study-hero"><div class="study-hero__content sk-lines"><span class="sk-block " style="--sk-w:120px;--sk-h:13px"></span><span class="sk-block " style="--sk-w:60%;--sk-h:44px"></span><div class="sk-lines"><span class="sk-block " style="--sk-w:95%;--sk-h:15px"></span><span class="sk-block " style="--sk-w:75%;--sk-h:15px"></span></div><span class="sk-block " style="--sk-w:190px;--sk-h:48px"></span></div><div class="study-hero__visual"><span class="sk-block " style="--sk-w:100%;--sk-h:185px"></span></div><div class="study-hero__progress"><span class="sk-block " style="--sk-w:155px;--sk-h:13px"></span><div class="study-progress-strip"><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span><span class="sk-block " style="--sk-w:100%;--sk-h:6px"></span></div></div></div><div class="guide-paper theory-index__paper"><div class="study-catalog-head"><div class="sk-lines"><span class="sk-block " style="--sk-w:150px;--sk-h:18px"></span><span class="sk-block " style="--sk-w:250px;--sk-h:18px"></span></div><span class="sk-block " style="--sk-w:60px;--sk-h:16px"></span></div><div class="study-catalog-tools"><div class="theory-index__search"><span class="sk-block " style="--sk-w:100%;--sk-h:46px"></span></div><span class="sk-block " style="--sk-w:230px;--sk-h:46px"></span></div><section class="theory-index__group"><span class="sk-block " style="--sk-w:180px;--sk-h:20px"></span><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div></section><section class="theory-index__group"><span class="sk-block " style="--sk-w:180px;--sk-h:20px"></span><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div></section><section class="theory-index__group"><span class="sk-block " style="--sk-w:180px;--sk-h:20px"></span><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div><div class="theory-index__sk-row"><span class="sk-block " style="--sk-w:34px;--sk-h:34px"></span><span class="sk-block " style="--sk-w:74%;--sk-h:16px"></span></div></section></div></div></div>
       </main>
     </div>
   </div>

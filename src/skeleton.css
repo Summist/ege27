@@ -1,9 +1,9 @@
 /* Состояния ожидания: та же геометрия, спокойная пульсация, никаких ложных кнопок. */
 :root {
-  --sk-tone: #304161;
-  --sk-paper-tone: #DCE4EF;
+  --sk-tone: var(--neutral-750);
+  --sk-paper-tone: var(--neutral-150);
 }
-html[data-theme="light"] { --sk-tone: #DCE4EE; --sk-paper-tone: #E4EAF2; }
+html[data-theme="light"] { --sk-tone: var(--neutral-150); --sk-paper-tone: var(--neutral-100); }
 .sk-surface { min-width: 0; pointer-events: none; user-select: none; }
 .sk-block {
   display: block; flex-shrink: 0; width: var(--sk-w, 100%); max-width: 100%;
@@ -17,7 +17,7 @@ html[data-theme="light"] { --sk-tone: #DCE4EE; --sk-paper-tone: #E4EAF2; }
 .sk-card, .sk-run .work-paper, .sk-builder .route-tray, .sk-report-doc, .sk-tile, .sk-surface--finish { --sk-tone: var(--sk-paper-tone); }
 .sk-card { transition: none; }
 .sk-card:hover { transform: none; }
-.sk-card .variant-card__media { background: #EBF0F7; }
+.sk-card .variant-card__media { background: var(--neutral-75); }
 .sk-media-shape { border-radius: 11px; }
 .sk-card .variant-card__body { gap: 9px; }
 .sk-card .variant-card__top { gap: 8px; }
@@ -97,3 +97,9 @@ img[data-image-loading] {
 @media (min-width: 600px) {
   .sk-builder .number-rail .sk-number { width: 100%; height: 44px; border-radius: 10px; }
 }
+/* The loaded view is already interactive underneath the visual crossfade. */
+.crossfade-host { position: relative; }
+.skeleton-crossfade { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:12; background:var(--navy); }
+.skeleton-crossfade .sk-block { animation:none; opacity:var(--pulse-frozen,1); }
+#number-grid .skeleton-crossfade, #add-grid .skeleton-crossfade { background:var(--paper); }
+@media (prefers-reduced-motion: reduce) { .skeleton-crossfade { display:none; } }
