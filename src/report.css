@@ -150,14 +150,11 @@
 .confirm-dialog__note { margin: 10px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); }
 .confirm-dialog__note:empty { display: none; }
 
-.mobile-report-btn { text-decoration: none; }
-.mobile-report-btn.is-active { background: #F8FAFD; border-color: #F8FAFD; color: #13203D; }
 
 html[data-theme="light"] .report-views { background: #EEF2F8; border-color: #D7E0EC; }
 html[data-theme="light"] .report-view-tab { color: #445162; }
 html[data-theme="light"] .report-view-tab:hover:not(.is-active) { background: #E4ECFA; color: #131A22; }
 html[data-theme="light"] .report-view-tab.is-active { background: #101B3D; color: #F8FAFD; }
-html[data-theme="light"] .mobile-report-btn.is-active { background: #1F4FE0; border-color: #1F4FE0; color: #FFFFFF; }
 html[data-theme="light"] .report-doc { box-shadow: 0 18px 44px rgba(0, 0, 0, 0.09); }
 
 @media (max-width: 1179px) {
@@ -207,19 +204,12 @@ html[data-theme="light"] .report-doc { box-shadow: 0 18px 44px rgba(0, 0, 0, 0.0
   .report-doc__foot { flex-direction: column; font-size: 12px; }
   .report-doc__foot p:last-child { white-space: normal; }
   .report-empty { padding: 22px 18px; border-radius: 20px; }
-  .mobile-link { display: none; }
 }
 
 @media (max-width: 360px) {
   .report-action-btn { font-size: 12px; padding: 0 7px; }
   .report-doc { padding: 18px 12px; }
   .report-doc__title { font-size: 26px; }
-  .mobile-bar { padding: 8px 10px; gap: 8px; }
-  .mobile-bar__actions { gap: 5px; }
-  .theme-toggle-mobile { width: 42px; height: 42px; }
-  .brand--mobile { font-size: 21px; gap: 3px; }
-  .brand--mobile .brand__num { min-width: 36px; height: 25px; font-size: 19px; }
-  .mobile-btn { padding: 0 8px; gap: 5px; font-size: 12px; }
 }
 
 /* Отдельный автономный HTML-файл ------------------------------------------ */

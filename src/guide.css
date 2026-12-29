@@ -90,17 +90,6 @@ html[data-theme="dark"] .guide-page {
   .guide-footer button { width:100%; }
   .guide-pagination { padding-top:10px; }
 }
-@media (max-width: 420px) {
-  .mobile-bar { gap:6px; padding-inline:10px; }
-  .mobile-bar__actions { gap:5px; }
-  .mobile-bar .theme-toggle-mobile { width:38px; height:40px; }
-  .mobile-bar .mobile-btn { padding-inline:8px; gap:5px; }
-}
-@media (max-width: 350px) {
-  .mobile-bar .mobile-btn span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
-  .mobile-bar .mobile-btn { width:38px; padding:0; justify-content:center; }
-}
-
 /* Авторские векторные иллюстрации учебника. Цвета следуют теме и сохраняют контраст. */
 .guide-figure { margin:18px 0 24px; padding:16px 18px; border:1px solid var(--guide-border); border-radius:12px; background:var(--guide-panel); color:var(--ink); }
 .guide-figure figcaption { font-size:15px; font-weight:700; margin-bottom:12px; }

@@ -44,7 +44,7 @@
   html[data-theme="dark"] .level-hard { --level-tint: var(--night-error); --level-stub: #5B3846; }
 
   /* Навигация и выбранные элементы. */
-  html[data-theme="dark"] :is(.brand__num, .side-nav__item.is-active, .theme-option[aria-pressed="true"], .level-tab.is-active, .number-rail__link.is-current, .route-step.is-current, .report-view-tab.is-active, .mobile-report-btn.is-active, .skip-link) {
+  html[data-theme="dark"] :is(.brand__num, .side-nav__item.is-active, .theme-option[aria-pressed="true"], .level-tab.is-active, .number-rail__link.is-current, .route-step.is-current, .report-view-tab.is-active, .skip-link) {
     background: var(--night-selected);
     color: var(--night-selected-text);
     border-color: var(--night-line);

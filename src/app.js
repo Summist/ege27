@@ -275,7 +275,7 @@ function updateChrome() {
   const section = parseRoute(location.hash).name;
   const reportActive = section === "report";
   const guideActive = section === "guide";
-  for (const [id, active] of [["nav-route", !reportActive && !guideActive], ["nav-report", reportActive], ["mobile-report", reportActive], ["nav-guide", guideActive], ["mobile-guide", guideActive]]) {
+  for (const [id, active] of [["nav-route", !reportActive && !guideActive], ["mobile-route", !reportActive && !guideActive], ["nav-report", reportActive], ["mobile-report", reportActive], ["nav-guide", guideActive], ["mobile-guide", guideActive]]) {
     const node = document.getElementById(id);
     if (!node) continue;
     node.classList.toggle("is-active", active);
@@ -1216,9 +1216,50 @@ async function finishRoute() {
   }
 }
 
+function bindMobileMenu() {
+  const toggle = document.getElementById("mobile-menu-toggle");
+  const menu = document.getElementById("mobile-menu");
+  if (!toggle || !menu) return;
+
+  const mobileViewport = window.matchMedia("(max-width: 1179px)");
+  function setOpen(open, restoreFocus = false) {
+    menu.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
+    if (restoreFocus && mobileViewport.matches) toggle.focus({ preventScroll: true });
+  }
+  function close(restoreFocus = false) {
+    if (!menu.hidden) setOpen(false, restoreFocus);
+  }
+
+  toggle.addEventListener("click", () => setOpen(menu.hidden));
+  menu.addEventListener("click", (event) => {
+    const item = event.target.closest("a, button");
+    if (!item) return;
+    close(true);
+    if (item.id === "mobile-numbers") openNumberDialog();
+  });
+  document.addEventListener("click", (event) => {
+    if (!menu.contains(event.target) && !toggle.contains(event.target)) {
+      close(menu.contains(document.activeElement));
+    }
+  });
+  document.addEventListener("focusin", (event) => {
+    if (!menu.contains(event.target) && !toggle.contains(event.target)) close();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !menu.hidden) {
+      event.preventDefault();
+      close(true);
+    }
+  });
+  window.addEventListener("hashchange", () => close(menu.contains(document.activeElement)));
+  mobileViewport.addEventListener("change", () => close());
+}
+
 function bindStaticEvents() {
   document.getElementById("open-numbers")?.addEventListener("click", openNumberDialog);
-  document.getElementById("mobile-numbers")?.addEventListener("click", openNumberDialog);
+  bindMobileMenu();
   document.querySelectorAll("[data-theme-choice]").forEach((button) => {
     button.addEventListener("click", () => applyTheme(button.dataset.themeChoice));
   });
