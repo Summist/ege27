@@ -6,13 +6,15 @@ const eyes={
  happy:'<path d="m83 97 10-10 10 10m26 0 10-10 10 10" fill="none" stroke="'+mint+'" stroke-width="6"/><path d="M108 110q8 11 16 0" fill="none" stroke="'+white+'" stroke-width="4"/>',
  search:'<path d="m93 83-10 11 10 11m37-15 13 0" fill="none" stroke="'+mint+'" stroke-width="6"/><circle cx="142" cy="94" r="3" fill="'+mint+'" stroke="none"/><path d="M108 112h13" stroke="'+white+'" stroke-width="4"/>',
  puzzled:'<path d="M86 89l12 9m36-9 12-6" fill="none" stroke="'+mint+'" stroke-width="6"/><path d="M108 114q8-6 16 0" fill="none" stroke="'+white+'" stroke-width="4"/>',
+ curious:'<circle cx="92" cy="92" r="6" fill="'+mint+'"/><circle cx="140" cy="92" r="6" fill="'+mint+'"/><path d="M108 111q8 6 16 0" stroke="'+white+'" stroke-width="4" fill="none"/>',
+ wink:'<path d="m83 97 10-10 10 10m31-5h15" fill="none" stroke="'+mint+'" stroke-width="6"/><path d="M104 110q12 13 24 0" stroke="'+white+'" stroke-width="4" fill="none"/>',
  focus:'<path d="m83 89 12 7m38 0 12-7" fill="none" stroke="'+mint+'" stroke-width="6"/><path d="M108 112h16" stroke="'+white+'" stroke-width="4"/>'
 };
 function head(face="idle"){
  return '<g class="bit-head"><rect x="52" y="46" width="128" height="103" rx="26" fill="'+blue+'" stroke="'+navy+'" stroke-width="5"/><rect x="66" y="60" width="100" height="69" rx="15" fill="'+navy+'" stroke="none"/><g class="bit-face" stroke-linecap="round" stroke-linejoin="round">'+(eyes[face]||eyes.idle)+'</g><path d="M119 46V30l22-10" fill="none" stroke="'+blue+'" stroke-width="6" stroke-linecap="round"/><circle cx="141" cy="20" r="9" fill="'+mint+'" stroke="'+navy+'" stroke-width="4"/><path d="M78 138h16" stroke="#646079" stroke-width="4" stroke-linecap="round"/></g>';
 }
 export function bitMarkHtml(face="idle"){
- return '<svg class="bit-mark" viewBox="42 7 148 150" fill="none" aria-hidden="true" focusable="false">'+head(face)+'</svg>';
+ return '<svg class="bit-mark" data-bit-face="'+(Object.hasOwn(eyes,face)?face:'idle')+'" viewBox="42 7 148 150" fill="none" aria-hidden="true" focusable="false">'+head(face)+'</svg>';
 }
 export function mascotHtml(pose="idle"){
  const poses=new Set(["idle","guide","search","report","lost","repair","happy","think","route"]);
@@ -42,5 +44,21 @@ export function mascotHtml(pose="idle"){
   arms='<path d="M48 103 26 116m155-18 21-16 13-11" stroke="'+blue+'" stroke-width="9" fill="none"/>';
   extras='<g class="bit-prop"><path d="M183 162q18-20 31-4t28-4" fill="none" stroke="'+mint+'" stroke-width="3.5" stroke-dasharray="5 6"/><circle cx="182" cy="162" r="5" fill="'+mint+'"/><path d="M221 148v-27m0 1 25 9-25 8" fill="'+yellow+'" stroke="'+navy+'" stroke-width="3"/></g>';
  }
- return '<svg class="bit-mascot bit-mascot--'+pose+'" data-bit-pose="'+pose+'" viewBox="0 0 272 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><ellipse class="bit-shadow" cx="118" cy="181" rx="92" ry="9" fill="'+navy+'" opacity=".22"/><g class="bit-body" stroke-linecap="round" stroke-linejoin="round"><path d="M75 143v20l-16 7m96-27v20l16 7" stroke="'+blue+'" stroke-width="9" fill="none"/>'+arms+head(type)+extras+'</g></svg>';
+ return '<svg class="bit-mascot bit-mascot--'+pose+'" data-bit-pose="'+pose+'" data-bit-face="'+type+'" viewBox="0 0 272 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><ellipse class="bit-shadow" cx="118" cy="181" rx="92" ry="9" fill="'+navy+'" opacity=".22"/><g class="bit-body" stroke-linecap="round" stroke-linejoin="round"><path d="M75 143v20l-16 7m96-27v20l16 7" stroke="'+blue+'" stroke-width="9" fill="none"/>'+arms+head(type)+extras+'</g></svg>';
+}
+
+/** Swap only facial geometry; the body and its layout never jump. */
+export function reactBit(svg,face){
+ if(!svg||!Object.hasOwn(eyes,face)||svg.dataset.bitFace===face)return;
+ const group=svg.querySelector(".bit-face");if(!group)return;
+ const previous=Object.hasOwn(eyes,svg.dataset.bitFace)?svg.dataset.bitFace:"idle";
+ svg.dataset.bitFace=face;
+ const reduced=svg.ownerDocument.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(reduced){group.innerHTML=eyes[face];return;}
+ group.innerHTML='<g class="bit-face-out">'+eyes[previous]+'</g><g class="bit-face-in">'+eyes[face]+'</g>';
+ group.querySelector(".bit-face-out")?.addEventListener("animationend",event=>event.currentTarget.remove(),{once:true});
+}
+export function learningLoopHtml(){
+ const path="M160 65C133 25 103 10 76 10 43 10 26 34 26 65s18 55 50 55c34 0 59-25 84-55s51-55 84-55c32 0 50 24 50 55s-17 55-50 55c-27 0-57-15-84-55Z";
+ return '<svg class="learning-loop" viewBox="0 0 320 130" fill="none" aria-hidden="true" focusable="false"><path class="learning-loop__track" d="'+path+'"/><path class="learning-loop__signal" pathLength="100" d="'+path+'"/><circle class="learning-loop__node" cx="76" cy="10" r="3"/><circle class="learning-loop__node" cx="244" cy="120" r="3"/></svg>';
 }

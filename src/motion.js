@@ -1,5 +1,10 @@
+import {motionPreset,settleThemeTransition} from "./motion-tokens.js";
+import {captureInteractions,refreshInteractions} from "./interaction-motion.js";
+
 /** Never hold a ready response just to show a loading animation. */
 export function showSkeleton(host,html) {
+  settleThemeTransition(host.ownerDocument);
+  captureInteractions(host);
   host.innerHTML=html;
   const skeleton=host.querySelector(":scope > [data-skeleton]");
   if(!skeleton)return;
@@ -8,35 +13,16 @@ export function showSkeleton(host,html) {
     if(skeleton.isConnected)skeleton.dataset.skeletonPainted="true";
   }));
 }
-/** Immediate render, with an inert visual snapshot fading over the new content. */
+/** Replace a painted skeleton in one frame. Animate only the live, interactive content. */
 export function paintContent(host, html) {
-  const skeleton = host.querySelector(":scope > [data-skeleton]");
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const snapshot = !reduce && skeleton && skeleton.dataset.skeletonPainted!=="false" && skeleton.getBoundingClientRect().width
-    ? skeleton.cloneNode(true) : null;
-  if(snapshot) {
-    const sample=skeleton.querySelector(".sk-block");
-    if(sample) snapshot.style.setProperty("--pulse-frozen",getComputedStyle(sample).opacity);
-  }
-  host.innerHTML = html;
-  if (!snapshot) return;
-  snapshot.removeAttribute("data-skeleton");
-  snapshot.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
-  snapshot.inert = true;
-  snapshot.setAttribute("aria-hidden", "true");
-  const layer = document.createElement("div");
-  layer.className = "skeleton-crossfade";
-  layer.setAttribute("aria-hidden", "true");
-  layer.inert = true;
-  layer.append(snapshot);
-  host.classList.add("crossfade-host");
-  host.append(layer);
-  // WAAPI starts at the current paint without blocking content, focus or taps.
-  if(typeof layer.animate!=="function"){layer.remove();return;}
-  const animation = layer.animate([{opacity:1},{opacity:0}], {
-    duration:240, easing:"cubic-bezier(.22,1,.36,1)", fill:"forwards"
-  });
-  const clean = () => layer.remove();
-  animation.onfinish = clean;
-  animation.oncancel = clean;
+  settleThemeTransition(host.ownerDocument);
+  captureInteractions(host);
+  const skeleton=host.querySelector(":scope > [data-skeleton]");
+  const reduce=host.ownerDocument.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reveal=!reduce&&skeleton&&skeleton.dataset.skeletonPainted!=="false"&&skeleton.getBoundingClientRect().width>0;
+  host.innerHTML=html;
+  refreshInteractions(host);
+  if(!reveal)return;
+  // The actual nodes remain immediately usable; no captured image, opaque scrim or second skeleton.
+  for(const node of host.children){if(typeof node.animate==="function")node.animate([{opacity:.85},{opacity:1}],motionPreset("ui",host.ownerDocument));}
 }

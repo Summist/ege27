@@ -27,23 +27,25 @@ function wrap(kind, html) {
 
 function builder() {
   const cards = repeat(8, () => `<article class="variant-card sk-card">
-    <div class="variant-card__media">${block("52%", "72px", "sk-media-shape")}</div>
+    <div class="variant-card__media">${block("52%", "94px", "sk-media-shape")}</div>
     <div class="variant-card__body">
-      <div class="variant-card__top">${block("36%", "20px")}${block("38%", "22px", "sk-pill")}</div>
+      <div class="variant-card__top">${block("36%", "24px")}${block("38%", "28px", "sk-pill")}</div>
       ${lines(["84%", "100%", "72%"])}
     </div>
-    <div class="variant-card__action sk-card-action">${block("62%", "12px")}</div>
+    <div class="variant-card__action sk-card-action">${block("62%", "15px")}</div>
   </article>`);
   return `<div class="builder sk-builder">
+    <header class="builder-intro"><div>${block("190px", "36px")}${block("min(100%, 440px)", "17px")}</div></header>
     <header class="builder__top">
       <div class="topic-field">${block("68px", "12px")}<div class="sk-control sk-topic">${block("77%", "15px")}</div></div>
       <div class="level-tabs sk-tabs">${repeat(3, () => `<div class="level-tab">${block("100%", "13px")}</div>`)}</div>
-      <div class="sk-control sk-random">${block("76%", "13px")}</div>
+
       <div class="filters-toggle sk-control sk-mobile-filter">${block("68%", "13px")}</div>
     </header>
     <section class="filters sk-filters">${repeat(4, () => `<div class="sk-control">${block("74%", "12px")}</div>`)}${block("56px", "12px")}</section>
-    <div class="number-rail sk-rail">${repeat(27, () => block("31px", "30px", "sk-number"))}</div>
-    <div class="builder__results">${block("124px", "12px")}${block("180px", "12px", "sk-desktop-hint")}</div>
+    <div class="number-rail-heading">${block("118px", "15px")}${block("84px", "15px")}</div>
+    <div class="number-rail sk-rail">${repeat(27, () => block("100%", "48px", "sk-number"))}</div>
+    <div class="builder__results"><div class="builder-results-copy">${block("124px", "15px")}${block("180px", "14px", "sk-desktop-hint")}</div><div class="builder-random-actions"><div class="sk-control sk-random">${block("80%", "15px")}</div><div class="sk-control sk-generator">${block("90%", "15px")}</div></div></div>
     <div class="builder__scroll"><section class="shelf-grid">${cards}</section></div>
     <div class="route-tray"><div class="route-tray__info">${lines(["76px", "132px"])}</div><div class="route-tray__tokens">${repeat(3, () => block("70px", "34px", "sk-pill"))}</div><div class="route-tray__actions">${block("72px", "42px")}${block("124px", "42px")}</div></div>
   </div>`;

@@ -122,3 +122,27 @@ test("Положение панели Бита не выходит за пред
  p=coachPlacement({left:20,right:300,top:80,bottom:125},296,275,320,800,65);assert.ok(p.left>=12&&p.left+296<=308&&p.top>=125);
  p=coachPlacement(null,296,275,320,800,65);assert.ok(p.left>=12&&p.top+275<=788);
 });
+
+import {indicatorRect,indicatorFrames,motionScope,MOTION_GROUPS} from "../src/interaction-motion.js";
+test("Индикатор выбора учитывает прокрутку, границы группы и ширину разных кнопок",()=>{
+ const group={getBoundingClientRect:()=>({left:10,top:20}),scrollLeft:18,scrollTop:0,clientLeft:1,clientTop:1};
+ const item={getBoundingClientRect:()=>({left:40,top:25,width:110,height:48})};
+ const rect=indicatorRect(group,item);assert.deepEqual(rect,{x:47,y:4,w:110,h:48});
+ assert.deepEqual(indicatorFrames({x:4,y:4,w:48,h:48},rect),[{transform:"translate(4px, 4px)",width:"48px",height:"48px"},{transform:"translate(47px, 4px)",width:"110px",height:"48px"}]);
+ assert.equal(motionScope("#/guide/8/2?section=theory-methods"),"#/guide/8");
+ assert.equal(motionScope("#/route"),"#/route");assert.ok(MOTION_GROUPS.includes(".study-filters"));
+});
+
+import {MOTION_PRESETS,motionPreset} from "../src/motion-tokens.js";
+import {learningLoopHtml} from "../src/mascot.js";
+test("Кривые анимаций различаются по назначению, а SVG-петля написана локально",()=>{
+ assert.equal(motionPreset("travel",null).duration,420);assert.equal(motionPreset("theme",null).duration,440);
+ assert.ok(Object.values(MOTION_PRESETS).every(p=>p.easing.startsWith("cubic-bezier(")));
+ assert.equal(new Set(Object.values(MOTION_PRESETS).map(p=>p.easing)).size,5);
+ assert.match(learningLoopHtml(),/learning-loop__signal.*pathLength="100"/);
+ assert.notEqual(bitMarkHtml("wink"),bitMarkHtml("curious"));
+});
+test("Банк заданий доступен внутри маршрута без дублирующей вкладки",()=>{
+ const html=readFileSync(new URL("../src/index.html",import.meta.url),"utf8");const app=readFileSync(new URL("../src/app.js",import.meta.url),"utf8");
+ assert.doesNotMatch(html,/id="(?:mobile-numbers|open-numbers)"/);assert.match(app,/class="number-picker-link"/);assert.match(app,/class="task-files" id="task-files"/);
+});

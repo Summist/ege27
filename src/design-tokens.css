@@ -24,6 +24,13 @@
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
   --type-caption: 13px; --type-label: 14px; --type-body: 16px; --type-title: 26px;
   --type-reading: 18px; --type-reading-mobile: 16px;
+  --type-control: 16px; --type-card-title: 22px; --type-screen-title: clamp(29px,3vw,40px);
+  --control-touch: 48px; --content-gutter: 28px; --card-padding: 16px;
   --control-height: 48px; --radius-control: 10px; --radius-card: 16px; --radius-panel: 20px;
-  --motion-fast: 160ms; --motion-enter: 240ms;
+  --motion-ui: 220ms; --motion-fast: 220ms; --motion-travel: 420ms; --motion-enter: 320ms; --motion-theme: 440ms; --motion-pulse: 1600ms;
+  --ease-ui: cubic-bezier(.30,.08,.24,1);
+  --ease-travel: cubic-bezier(.42,0,.20,1);
+  --ease-enter: cubic-bezier(.32,.08,.18,1);
+  --ease-theme: cubic-bezier(.42,0,.24,1);
+  --ease-pulse: cubic-bezier(.42,0,.58,1);
 }

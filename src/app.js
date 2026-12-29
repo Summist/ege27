@@ -1,9 +1,12 @@
 import { checkAnswer, difficultyLabel, formatCorrectAnswer, normalizeAnswer, pickRandom, plural } from "./answers.js";
 import { mountMarkdown } from "./markdown.js";
 import { REPORT_SCHEMA, answerShapeOf, formatStudentAnswer, makeReportStep, normalizeReportSnapshot, sanitizeStudentLabel, stepOutcome, summarizeReportSteps } from "./report.js";
-import { parseRoute, routeHash, taskHash } from "./router.js";
+import { parseRoute, routeHash, taskHash, guideHash } from "./router.js";
 import { renderGuide } from "./guide.js";
 import { paintContent, showSkeleton } from "./motion.js";
+import {openRouteGenerator} from "./random-route.js";
+import {animateTheme,settleThemeTransition,motionPreset} from "./motion-tokens.js";
+import { initInteractions, captureInteractions } from "./interaction-motion.js";
 import { createCoach } from "./coach.js";
 import { updateRouteSignal } from "./route-signal.js";
 import { mascotHtml, bitMarkHtml } from "./mascot.js";
@@ -13,6 +16,7 @@ import { loadingHtml, numberGridSkeleton, finishSkeleton, markLoadingImage, prin
 
 const main = document.getElementById("main-content");
 const coach = createCoach(main);
+initInteractions(document);
 const toastNode = document.getElementById("toast");
 
 const KEYS = Object.freeze({
@@ -297,8 +301,10 @@ function currentTheme() {
   return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
 }
 
-function applyTheme(theme, persist = true) {
+function applyTheme(theme, persist = true, trigger = null) {
+  if(persist)settleThemeTransition(document);
   const next = theme === "light" ? "light" : "dark";
+  const commit = () => {
   document.documentElement.setAttribute("data-theme", next);
   document.documentElement.style.colorScheme = next;
   document.getElementById("theme-color-meta")?.setAttribute("content", next === "light" ? "#F5F3FA" : "#171622");
@@ -314,10 +320,13 @@ function applyTheme(theme, persist = true) {
   if (persist) {
     try { localStorage.setItem(KEYS.theme, next); } catch (error) { /* тема останется на экране до перезагрузки */ }
   }
+  };
+  if(persist&&currentTheme()!==next)animateTheme(document.documentElement,trigger,commit);else commit();
 }
 
-function toggleTheme() {
-  applyTheme(currentTheme() === "dark" ? "light" : "dark");
+function toggleTheme(event) {
+  settleThemeTransition(document);
+  applyTheme(currentTheme() === "dark" ? "light" : "dark",true,event?.currentTarget);
 }
 
 function showLoading(kind) {
@@ -525,50 +534,58 @@ function renderSelectDialog(kind) {
 }
 
 function positionPicker(dialog, trigger, kind) {
-  const mobile = window.matchMedia("(max-width: 599px)").matches;
-  if (mobile) {
-    dialog.classList.remove("is-anchored");
-    for (const prop of ["--picker-left", "--picker-top", "--picker-width", "--picker-max-height"]) dialog.style.removeProperty(prop);
-    return;
-  }
   const rect = trigger.getBoundingClientRect();
-  const width = Math.min(window.innerWidth - 24, Math.max(rect.width, kind === "topic" ? 380 : 320));
-  const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
-  const spaceBelow = window.innerHeight - rect.bottom - 16;
-  const spaceAbove = rect.top - 16;
-  let top = rect.bottom + 8;
-  let maxHeight = Math.min(430, spaceBelow);
-  if (maxHeight < 240 && spaceAbove > spaceBelow) {
-    maxHeight = Math.min(430, spaceAbove);
-    top = Math.max(8, rect.top - 8 - maxHeight);
-  }
+  const viewportWidth = document.documentElement.clientWidth;
+  const viewportHeight = window.innerHeight;
+  const width = Math.min(viewportWidth - 24, rect.width);
+  const left = Math.max(0, Math.min(rect.left, viewportWidth - width));
+  const below = viewportHeight - rect.bottom - 20;
+  const above = rect.top - 20;
+  const preferred = Math.min(440, (dialog.querySelector(".picker-options")?.scrollHeight || 440) + 18);
+  const opensUp = below < preferred && above > below;
+  const maxHeight = Math.min(440, Math.max(80, opensUp ? above : below));
   dialog.classList.add("is-anchored");
+  dialog.dataset.direction = opensUp ? "up" : "down";
   dialog.style.setProperty("--picker-left", `${Math.round(left)}px`);
-  dialog.style.setProperty("--picker-top", `${Math.round(top)}px`);
   dialog.style.setProperty("--picker-width", `${Math.round(width)}px`);
-  dialog.style.setProperty("--picker-max-height", `${Math.round(Math.max(220, maxHeight))}px`);
+  dialog.style.setProperty("--picker-max-height", `${Math.round(maxHeight)}px`);
+  const height = Math.min(maxHeight, dialog.getBoundingClientRect().height || preferred);
+  const top = opensUp ? rect.top - 8 - height : rect.bottom + 8;
+  dialog.style.setProperty("--picker-top", `${Math.round(Math.max(8, Math.min(top, viewportHeight - height - 8)))}px`);
+}
+
+function dismissPicker(restoreFocus = false) {
+  const dialog = document.getElementById("select-dialog");
+  if (!dialog?.open) return;
+  const trigger = state.selectReturnFocus ? main.querySelector(state.selectReturnFocus) : null;
+  state.selectReturnFocus = null;
+  trigger?.setAttribute("aria-expanded", "false");
+  dialog.close();
+  if (restoreFocus) trigger?.focus({ preventScroll: true });
 }
 
 function openSelect(kind, trigger) {
   const dialog = document.getElementById("select-dialog");
   if (!dialog) return;
+  if (dialog.open && dialog.dataset.kind === kind) { dismissPicker(true); return; }
   state.selectReturnFocus = `[data-select="${kind}"]`;
   renderSelectDialog(kind);
-  positionPicker(dialog, trigger, kind);
   document.querySelectorAll("[data-select]").forEach((node) => node.setAttribute("aria-expanded", "false"));
-  trigger?.setAttribute("aria-expanded", "true");
-  if (!dialog.open) dialog.showModal();
+  trigger.setAttribute("aria-expanded", "true");
+  dialog.classList.add("is-anchored");
+  if (!dialog.open) dialog.show();
+  positionPicker(dialog, trigger, kind);
   requestAnimationFrame(() => {
+    if (!dialog.open || dialog.dataset.kind !== kind) return;
     const list = document.getElementById("select-options");
     const selected = list?.querySelector(".picker-option.is-selected") || list?.querySelector(".picker-option");
     selected?.focus({ preventScroll: true });
-    selected?.scrollIntoView({ block: "nearest" });
+    if (selected && list) list.scrollTop = Math.max(0, selected.offsetTop - list.clientHeight / 2);
   });
 }
 
 function chooseSelectOption(kind, value) {
-  state.selectReturnFocus = null;
-  closeDialog("select-dialog");
+  dismissPicker();
   if (kind === "topic") {
     applyBuilderNumber(Number(value), '[data-select="topic"]');
     return;
@@ -608,6 +625,7 @@ function renderFiltersSheet() {
   const categoryChips = [filterChipHtml("category", "__all", "Все", "", filters.category), ...(entry.categories || []).map((item) => filterChipHtml("category", item.title, item.title, item.count, filters.category))].join("");
   const difficultyChips = [filterChipHtml("difficulty", "all", "Любая", "", filters.difficulty), ...DIFFICULTY_ORDER.filter((value) => Number(counts[value] || 0) > 0).map((value) => filterChipHtml("difficulty", value, difficultyLabel(value), counts[value], filters.difficulty))].join("");
   const sourceChips = [filterChipHtml("source", "all", "Все", "", filters.source), ...(entry.sources || []).map((item) => filterChipHtml("source", item.name, item.name, item.count, filters.source))].join("");
+  captureInteractions(host);
   host.innerHTML = `<div class="sheet-search"><span class="sr-only">Поиск по вариантам</span>${icon("search", 18)}<input id="mobile-filter-search" type="search" placeholder="Поиск по условию…" autocomplete="off" value="${escapeHtml(filters.query)}"></div>
     <section class="filter-group" aria-label="Подкатегория"><h3 class="filter-group__label">Подкатегория</h3><div class="filter-chips">${categoryChips}</div></section>
     <section class="filter-group" aria-label="Сложность в карточке"><h3 class="filter-group__label">Сложность в карточке</h3><div class="filter-chips">${difficultyChips}</div></section>
@@ -920,7 +938,7 @@ function reportDocumentHtml(model) {
   const statusLabel = completed ? "Маршрут завершён" : "Предварительный отчёт";
   return `<article class="report-doc" id="report-document" aria-labelledby="report-doc-title">
     <header class="report-doc__head">
-      <div class="report-doc__brand"><span class="report-doc__logo">EGE<span>27</span></span><span class="report-doc__kind">Отчёт для преподавателя</span></div>
+      <div class="report-doc__brand"><span class="report-doc__logo">ZHDANOV<span>27</span></span><span class="report-doc__kind">Отчёт для преподавателя</span></div>
       <span class="report-status report-status--${completed ? "completed" : "draft"}">${statusLabel}</span>
     </header>
     <div class="report-doc__title-row">
@@ -1128,7 +1146,7 @@ async function downloadReportHtml() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `ege27-otchet-${reportFileStamp()}.html`;
+    link.download = `zhdanov27-otchet-${reportFileStamp()}.html`;
     document.body.append(link);
     link.click();
     link.remove();
@@ -1225,51 +1243,37 @@ async function finishRoute() {
 }
 
 function bindMobileMenu() {
-  const toggle = document.getElementById("mobile-menu-toggle");
-  const menu = document.getElementById("mobile-menu");
-  if (!toggle || !menu) return;
-
-  const mobileViewport = window.matchMedia("(max-width: 1179px)");
-  function setOpen(open, restoreFocus = false) {
-    menu.hidden = !open;
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
-    if (restoreFocus && mobileViewport.matches) toggle.focus({ preventScroll: true });
+  const toggle=document.getElementById("mobile-menu-toggle"),menu=document.getElementById("mobile-menu");
+  if(!toggle||!menu)return;
+  const mobileViewport=window.matchMedia("(max-width: 1179px)"),reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+  let isOpen=false,animation=null,ticket=0;
+  function settle(open,restoreFocus=false){
+    ++ticket;animation?.cancel();animation=null;isOpen=open;menu.hidden=!open;menu.inert=!open;toggle.setAttribute("aria-expanded",String(open));toggle.setAttribute("aria-label",open?"Закрыть меню":"Открыть меню");document.body.classList.toggle("mobile-drawer-open",open);if(restoreFocus&&mobileViewport.matches)toggle.focus({preventScroll:true});
   }
-  function close(restoreFocus = false) {
-    if (!menu.hidden) setOpen(false, restoreFocus);
+  function setOpen(open,restoreFocus=false,instant=false){
+    if(open===isOpen&&!instant)return;
+    if(instant||reduced.matches||!mobileViewport.matches||typeof menu.animate!=="function"){settle(open&&mobileViewport.matches,restoreFocus);return;}
+    const wasHidden=menu.hidden,style=getComputedStyle(menu),from=wasHidden?"translateX(100%)":style.transform==="none"?"translateX(0)":style.transform;
+    const fromOpacity=wasHidden?0.85:Number(style.opacity);const intended=++ticket;animation?.cancel();isOpen=open;menu.hidden=false;menu.inert=!open;document.body.classList.add("mobile-drawer-open");toggle.setAttribute("aria-expanded",String(open));toggle.setAttribute("aria-label",open?"Закрыть меню":"Открыть меню");
+    if(restoreFocus&&mobileViewport.matches)toggle.focus({preventScroll:true});
+    const preset=motionPreset(open?"travel":"enter",document);animation=menu.animate([{transform:from,opacity:fromOpacity},{transform:open?"translateX(0)":"translateX(100%)",opacity:open?1:.85}],{...preset,fill:"both"});
+    animation.onfinish=()=>{if(intended!==ticket)return;if(!open){menu.hidden=true;menu.inert=true;document.body.classList.remove("mobile-drawer-open");}animation?.cancel();animation=null;};
   }
-
-  toggle.addEventListener("click", () => setOpen(menu.hidden));
-  menu.addEventListener("click", (event) => {
-    const item = event.target.closest("a, button");
-    if (!item) return;
-    close(true);
-    if (item.id === "mobile-numbers") openNumberDialog();
-  });
-  document.addEventListener("click", (event) => {
-    if (!menu.contains(event.target) && !toggle.contains(event.target)) {
-      close(menu.contains(document.activeElement));
-    }
-  });
-  document.addEventListener("focusin", (event) => {
-    if (!menu.contains(event.target) && !toggle.contains(event.target)) close();
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !menu.hidden) {
-      event.preventDefault();
-      close(true);
-    }
-  });
-  window.addEventListener("hashchange", () => close(menu.contains(document.activeElement)));
-  mobileViewport.addEventListener("change", () => close());
+  function close(restoreFocus=false){if(isOpen)setOpen(false,restoreFocus);}
+  toggle.addEventListener("click",()=>setOpen(!isOpen));
+  menu.addEventListener("click",event=>{const item=event.target.closest("a, button");if(item)close(true);});
+  document.addEventListener("click",event=>{if(!menu.contains(event.target)&&!toggle.contains(event.target))close(menu.contains(document.activeElement));});
+  document.addEventListener("focusin",event=>{if(!menu.contains(event.target)&&!toggle.contains(event.target))close();});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&isOpen){event.preventDefault();close(true);}});
+  window.addEventListener("hashchange",()=>close(menu.contains(document.activeElement)));
+  mobileViewport.addEventListener("change",()=>settle(false));
+  reduced.addEventListener?.("change",()=>{if(reduced.matches)settle(isOpen);});
 }
 
 function bindStaticEvents() {
-  document.getElementById("open-numbers")?.addEventListener("click", openNumberDialog);
   bindMobileMenu();
   document.querySelectorAll("[data-theme-choice]").forEach((button) => {
-    button.addEventListener("click", () => applyTheme(button.dataset.themeChoice));
+    button.addEventListener("click", () => applyTheme(button.dataset.themeChoice,true,button));
   });
   document.getElementById("theme-toggle-mobile")?.addEventListener("click", toggleTheme);
 
@@ -1285,7 +1289,7 @@ function bindStaticEvents() {
     }
   });
 
-  for (const id of ["number-dialog", "add-dialog", "finish-dialog", "select-dialog", "filters-dialog", "route-dialog"]) {
+  for (const id of ["number-dialog", "add-dialog", "finish-dialog", "filters-dialog", "route-dialog"]) {
     const dialog = document.getElementById(id);
     dialog?.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
@@ -1311,14 +1315,24 @@ function bindStaticEvents() {
     options[next]?.focus({ preventScroll: true });
     options[next]?.scrollIntoView({ block: "nearest" });
   });
-  document.getElementById("select-dialog")?.addEventListener("close", () => {
-    const selector = state.selectReturnFocus;
-    state.selectReturnFocus = null;
-    if (!selector) return;
-    const trigger = main.querySelector(selector);
-    trigger?.setAttribute("aria-expanded", "false");
-    requestAnimationFrame(() => trigger?.focus({ preventScroll: true }));
+  const picker = document.getElementById("select-dialog");
+  document.addEventListener("pointerdown", (event) => {
+    if (picker?.open && !picker.contains(event.target) && !event.target.closest("[data-select]")) dismissPicker();
   });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && picker?.open) { event.preventDefault(); dismissPicker(true); }
+    if (event.key === "Tab" && picker?.open) { dismissPicker(true); }
+  });
+  function keepPickerAligned(event) {
+    if (!picker?.open || (event.target instanceof Node && picker.contains(event.target))) return;
+    const trigger = state.selectReturnFocus ? main.querySelector(state.selectReturnFocus) : null;
+    const rect = trigger?.getBoundingClientRect();
+    if (!trigger || !rect || rect.bottom < 0 || rect.top > window.innerHeight) { dismissPicker(); return; }
+    positionPicker(picker, trigger, picker.dataset.kind);
+  }
+  window.addEventListener("resize", keepPickerAligned);
+  window.addEventListener("scroll", keepPickerAligned, { capture: true, passive: true });
+  window.addEventListener("hashchange", () => dismissPicker());
 
   const filtersSheet = document.getElementById("filters-sheet");
   filtersSheet?.addEventListener("click", handleFiltersSheetClick);
@@ -1350,6 +1364,7 @@ function bindStaticEvents() {
 
   window.addEventListener("hashchange", () => {
     coach.navigation();
+    settleThemeTransition(document);
     state.pendingSelection = null;
     state.scrollTutor = false;
     if (parseRoute(location.hash).name !== "report") state.reportView = "auto";
@@ -1549,17 +1564,16 @@ function builderHtml(tasks) {
   const cards = visible.length ? visible.map(variantCardHtml).join("") : `<div class="empty-shelf bit-shelf-empty">${mascotHtml("search")}<div><h2>Бит не нашёл ни одной задачи</h2><p>Даже лупа не помогла. Попробуй изменить запрос или сбросить фильтры — на полке есть другие варианты.</p><button class="btn btn--primary" type="button" data-action="builder-reset-filters">Сбросить фильтры</button></div></div>`;
 
   return `<div class="builder">
-    <h1 class="sr-only">Маршрут по заданиям ЕГЭ по информатике</h1>
+    <header class="builder-intro"><div><h1>Маршрут</h1><p>Выбери задания для тренировки и собери свою подборку.</p></div></header>
     <header class="builder__top">
       <div class="topic-field">
         <span class="eyebrow" id="builder-topic-label">Задание</span>
-        <button class="select-trigger select-trigger--topic" id="builder-topic" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="builder-topic-label builder-topic-value" data-action="open-select" data-select="topic" data-current-value="${entry.number}">
+        <button class="select-trigger select-trigger--topic" id="builder-topic" type="button" role="combobox" aria-haspopup="listbox" aria-controls="select-options" aria-expanded="false" aria-labelledby="builder-topic-label builder-topic-value" data-action="open-select" data-select="topic" data-current-value="${entry.number}">
           <span class="select-trigger__value" id="builder-topic-value">№${entry.number} · ${escapeHtml(entry.title)}</span>
           ${icon("chevron", 18)}
         </button>
       </div>
       <div class="level-tabs" role="tablist" aria-label="Учебный уровень">${levelTabs}</div>
-      <button class="btn btn--random" type="button" data-action="builder-random" ${visible.length ? "" : "disabled"}>${icon("shuffle", 17)}<span class="random-btn__long">Случайный в маршрут</span><span class="random-btn__short">Случайный</span></button>
       <button class="filters-toggle" type="button" data-action="open-filters" aria-haspopup="dialog">
         ${icon("sliders", 18)}<span>Поиск и фильтры</span>
         ${activeFilterCount ? `<span class="filters-toggle__badge">${activeFilterCount}</span>` : ""}
@@ -1572,18 +1586,15 @@ function builderHtml(tasks) {
         <span class="sr-only">Поиск по вариантам</span>
         <input id="builder-search" type="search" placeholder="Поиск по условию, источнику, категории…" autocomplete="off" value="${escapeHtml(filters.query)}">
       </label>
-      <button class="select-trigger select-trigger--filter" id="filter-category" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="Подкатегория: ${escapeHtml(categoryLabel)}" data-action="open-select" data-select="category" data-current-value="${escapeHtml(filters.category)}"><span class="select-trigger__value">${escapeHtml(categoryLabel)}</span>${icon("chevron", 16)}</button>
-      <button class="select-trigger select-trigger--filter" id="filter-difficulty" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="Сложность в карточке: ${escapeHtml(difficultyText)}" data-action="open-select" data-select="difficulty" data-current-value="${escapeHtml(filters.difficulty)}"><span class="select-trigger__value">${escapeHtml(difficultyText)}</span>${icon("chevron", 16)}</button>
-      <button class="select-trigger select-trigger--filter" id="filter-source" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="Источник: ${escapeHtml(sourceLabel)}" data-action="open-select" data-select="source" data-current-value="${escapeHtml(filters.source)}"><span class="select-trigger__value">${escapeHtml(sourceLabel)}</span>${icon("chevron", 16)}</button>
+      <button class="select-trigger select-trigger--filter" id="filter-category" type="button" role="combobox" aria-haspopup="listbox" aria-controls="select-options" aria-expanded="false" aria-label="Подкатегория: ${escapeHtml(categoryLabel)}" data-action="open-select" data-select="category" data-current-value="${escapeHtml(filters.category)}"><span class="select-trigger__value">${escapeHtml(categoryLabel)}</span>${icon("chevron", 16)}</button>
+      <button class="select-trigger select-trigger--filter" id="filter-difficulty" type="button" role="combobox" aria-haspopup="listbox" aria-controls="select-options" aria-expanded="false" aria-label="Сложность в карточке: ${escapeHtml(difficultyText)}" data-action="open-select" data-select="difficulty" data-current-value="${escapeHtml(filters.difficulty)}"><span class="select-trigger__value">${escapeHtml(difficultyText)}</span>${icon("chevron", 16)}</button>
+      <button class="select-trigger select-trigger--filter" id="filter-source" type="button" role="combobox" aria-haspopup="listbox" aria-controls="select-options" aria-expanded="false" aria-label="Источник: ${escapeHtml(sourceLabel)}" data-action="open-select" data-select="source" data-current-value="${escapeHtml(filters.source)}"><span class="select-trigger__value">${escapeHtml(sourceLabel)}</span>${icon("chevron", 16)}</button>
       <button class="filters__reset" type="button" data-action="builder-reset-filters" ${hasFilters ? "" : "disabled"}>Сбросить</button>
     </section>
 
-    <nav class="number-rail" aria-label="Перейти к другому номеру задания">${numberRail}</nav>
+    <div class="number-rail-heading"><span>Номера заданий</span><button class="number-picker-link" type="button" data-action="open-numbers" aria-haspopup="dialog">Все номера ${icon("chevron", 14)}</button></div><nav class="number-rail" aria-label="Перейти к другому номеру задания">${numberRail}</nav>
 
-    <div class="builder__results">
-      <p class="builder__count" id="bank-count" role="status" aria-live="polite">Показано <strong>${visible.length}</strong> из ${tasks.length} ${plural(tasks.length, "варианта", "вариантов", "вариантов")}</p>
-      <p class="builder__hint">Клик по карточке добавляет вариант в маршрут.</p>
-    </div>
+    <div class="builder__results"><div class="builder-results-copy"><p class="builder__count" id="bank-count" role="status" aria-live="polite">Показано <strong>${visible.length}</strong> из ${tasks.length} ${plural(tasks.length, "варианта", "вариантов", "вариантов")}</p><p class="builder__hint">Клик по карточке добавляет вариант в маршрут.</p></div><div class="builder-random-actions" aria-label="Случайный выбор"><button class="btn btn--ghost btn--random" type="button" data-action="builder-random" title="Добавить один вариант текущего номера и уровня" ${visible.length ? "" : "disabled"}>${icon("shuffle",17)}<span>Случайное задание</span></button><button class="btn btn--primary builder-generator" data-action="open-random-route" type="button" aria-haspopup="dialog">${icon("shuffle",19)}<span>Случайный маршрут</span></button></div></div>
 
     <div class="builder__scroll">
       <section class="shelf-grid" aria-label="Варианты задания №${entry.number}">${cards}</section>
@@ -1761,16 +1772,16 @@ function answerFormHtml(task, values, status) {
 function filesHtml(task) {
   const resources = Array.isArray(task.resources) ? task.resources : [];
   if (!resources.length) return "";
-  return `<div class="task-files"><span class="task-files__label">${icon("file", 16)} Файлы к заданию</span><div class="task-files__list">${resources.map((file) => {
+  return `<section class="task-files" id="task-files" tabindex="-1" aria-labelledby="task-files-title"><div class="task-files__heading"><h2 id="task-files-title">${icon("file", 20)} Файлы к заданию <span class="resource-count">${resources.length}</span></h2></div><p class="task-files__intro">Скачай исходные данные, которые понадобятся для решения.</p><div class="task-files__list">${resources.map((file) => {
     const size = formatBytes(file.bytes);
     return `<a class="file-link" href="${escapeHtml(file.path)}" download="${escapeHtml(file.title || "file")}" target="_blank" rel="noopener">${icon("file", 18)}<span class="file-link__name">${escapeHtml(file.title || "Файл")}</span>${size ? `<span class="file-link__size">${escapeHtml(size)}</span>` : ""}${icon("download", 16)}</a>`;
-  }).join("")}</div></div>`;
+  }).join("")}</div><details class="resource-help"><summary>${bitMarkHtml("curious")}<span>Как работать с файлами?</span></summary><p>${resources.some(f=>[f.title,f.path].some(name=>/\.(xlsx?|ods|csv)$/i.test(name||"")))?"Таблицу можно открыть в Excel или другой программе для электронных таблиц.":"Открой скачанный файл подходящей программой или редактором."} Если решаешь на Python и читаешь файл через open(), положи его рядом со скриптом или укажи полный путь. Название в коде должно совпадать с именем файла.</p></details></section>`;
 }
 
 function tutorPanelHtml(task) {
   if (state.runUI.hintsOpen) {
     const hints = Array.isArray(task.hints) ? task.hints : [];
-    return `<section class="tutor-panel" aria-label="Подсказки"><div class="tutor-panel__head"><h2>Подсказки</h2><button class="panel-close" type="button" data-action="toggle-hints" aria-label="Скрыть подсказки">${icon("close", 17)}</button></div>${hints.length ? hints.map((hint, index) => `<article class="hint-card"><h3>${escapeHtml(hint.title || "Подсказка")}</h3><div class="rich hint-card__body" data-hint="${index}"></div></article>`).join("") : `<p class="tutor-empty">К этой карточке нет текстовой подсказки. Попробуй решить самостоятельно или загляни в черновик.</p>`}</section>`;
+    return `<section class="tutor-panel" aria-label="Подсказки"><div class="tutor-panel__head"><h2>${bitMarkHtml("focus")} Подсказки</h2><button class="panel-close" type="button" data-action="toggle-hints" aria-label="Скрыть подсказки">${icon("close", 17)}</button></div>${hints.length ? hints.map((hint, index) => `<article class="hint-card"><h3>${escapeHtml(hint.title || "Подсказка")}</h3><div class="rich hint-card__body" data-hint="${index}"></div></article>`).join("") : `<p class="tutor-empty">К этой карточке нет текстовой подсказки. Попробуй сначала выписать данные и открыть нужный конспект в разделе «Теория».</p>`}</section>`;
   }
   if (state.runUI.videosOpen) {
     const videos = Array.isArray(task.videos) ? task.videos : [];
@@ -1791,10 +1802,12 @@ function toolbarHtml(task) {
   const hints = task.hints?.length || 0;
   const videos = task.videos?.length || 0;
   return `<div class="task-toolbar" role="toolbar" aria-label="Инструменты задания">
+    ${task.resources?.length?`<button class="tool-btn tool-btn--resource" type="button" data-action="jump-files">${icon("download",17)}<span>Файлы · ${task.resources.length}</span></button>`:""}
     <button class="tool-btn${state.runUI.scratchOpen ? " is-active" : ""}" type="button" data-action="toggle-scratch" aria-expanded="${state.runUI.scratchOpen}" aria-controls="scratchpad">${icon("edit", 17)}<span>Черновик</span></button>
     <button class="tool-btn${state.runUI.markerOn ? " is-active" : ""}" type="button" data-action="toggle-marker" aria-pressed="${state.runUI.markerOn}">${icon("marker", 17)}<span>Маркер</span></button>
     <button class="tool-btn${state.runUI.hintsOpen ? " is-active" : ""}" type="button" data-action="toggle-hints" aria-expanded="${state.runUI.hintsOpen}">${icon("bulb", 17)}<span>Подсказка${hints > 1 ? ` · ${hints}` : ""}</span></button>
     <button class="tool-btn${state.runUI.videosOpen ? " is-active" : ""}" type="button" data-action="toggle-videos" aria-expanded="${state.runUI.videosOpen}">${icon("play", 17)}<span>Видео${videos > 1 ? ` · ${videos}` : ""}</span></button>
+    <a class="tool-btn tool-btn--theory" href="${guideHash(state.byTask.get(task.id)?.number||1)}">${icon("bulb",17)}<span>К теории</span></a>
     <button class="tool-btn" type="button" data-action="copy-link">${icon("copy", 17)}<span>Ссылка</span></button>
   </div>`;
 }
@@ -2103,6 +2116,12 @@ function handleMainClick(event) {
   const button = event.target.closest("[data-action]");
   if (!button) return;
   const action = button.dataset.action;
+  if(action === "open-random-route") {
+    if(!state.catalog)return;
+    openRouteGenerator(document.getElementById("random-route-dialog"),{tasks:[...state.byTask.values()],topics:state.catalog.numbers,getRoute:()=>[...state.route],getProgress:()=>state.progress,apply:(ids,mode)=>{captureBuilderScroll();state.route=mode==="replace"?[...ids]:[...state.route,...ids];saveRoute();state.pendingFocus=".route-tray";paintBuilder();showToast("Случайный маршрут готов: "+ids.length+" заданий.");}});return;
+  }
+  if (action === "open-numbers") { openNumberDialog(); return; }
+  if (action === "jump-files") { const files=main.querySelector("#task-files");if(files){files.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});files.focus({preventScroll:true});}return; }
   if (action === "builder-level") {
     const level = button.dataset.level;
     if (!LEVELS.includes(level) || state.builder.level === level) return;

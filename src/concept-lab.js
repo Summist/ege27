@@ -1,3 +1,4 @@
+import {motionPreset} from "./motion-tokens.js";
 import { bitMarkHtml } from "./mascot.js";
 // Authored finite interactive models. No eval, external dependencies or user code execution.
 const esc = value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -72,7 +73,7 @@ export function bindConceptLab(root,lab){
   const count=node.querySelector("[data-concept-count]");if(count)count.textContent=(index+1)+" / "+lab.scenes.length;
   const prev=node.querySelector("[data-concept-prev]");if(prev)prev.disabled=index===0;
   const next=node.querySelector("[data-concept-next]");if(next)next.disabled=index===lab.scenes.length-1;
-  if(animate&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches)view.animate?.([{opacity:.55,transform:"translateY(3px)"},{opacity:1,transform:"none"}],{duration:180,easing:"cubic-bezier(.16,1,.3,1)"});
+  if(animate&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches)view.animate?.([{opacity:.55,transform:"translateY(3px)"},{opacity:1,transform:"none"}],motionPreset("ui",view.ownerDocument));
  }
  node.addEventListener("click",event=>{
   const selected=event.target.closest("[data-concept-scene],[data-concept-prev],[data-concept-next],[data-concept-reset],[data-concept-answer]");

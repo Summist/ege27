@@ -1,5 +1,6 @@
+import {motionPreset} from "./motion-tokens.js";
 import { routeSignalHtml, updateRouteSignal, keyIdeaIcon } from "./route-signal.js";
-import { mascotHtml } from "./mascot.js";
+import { mascotHtml, bitMarkHtml } from "./mascot.js";
 import { paintContent } from "./motion.js";
 import { readLearning, visitChapter, rememberSection, toggleSection } from "./learning.js";
 import { loadConceptLab, bindConceptLab } from "./concept-lab.js";
@@ -76,11 +77,12 @@ function studyRail(numbers,current) {
  return '<aside class="study-chapters"><details class="study-chapter-disclosure" open><summary>Все 27 глав</summary><nav aria-label="Главы учебника" class="study-chapter-links">'+numbers.map(n=>'<a class="guide-number'+(n.number===current?' is-current':'')+'" href="'+guideHash(n.number)+'" title="'+esc(n.title)+'" aria-label="Задание '+n.number+': '+esc(n.title)+'"'+(n.number===current?' aria-current="page"':'')+'><span>'+String(n.number).padStart(2,"0")+'</span><span>'+esc(STUDY_TITLES[n.number-1]||n.title)+'</span></a>').join("")+'</nav></details></aside>';
 }
 function studyContents(theory,chapter,lab){
- return '<aside class="study-contents"><div class="chapter-progress"><div><strong>Твой прогресс</strong><span data-chapter-progress>'+chapter.done.length+' / '+chapter.total+'</span></div><div class="chapter-progress__track" role="progressbar" aria-label="Изученные разделы" aria-valuemin="0" aria-valuemax="'+chapter.total+'" aria-valuenow="'+chapter.done.length+'">'+routeSignalHtml(chapter.done.length,chapter.total)+'</div></div><details class="study-toc-disclosure" open><summary>Содержание главы</summary>'+theoryTocHtml(theory,lab)+'</details></aside>';
+ return '<aside class="study-contents"><div class="chapter-progress"><div><strong>Твой прогресс</strong><span data-chapter-progress>'+chapter.done.length+' / '+chapter.total+'</span></div><div class="chapter-progress__track" role="progressbar" aria-label="Изученные разделы" aria-valuemin="0" aria-valuemax="'+chapter.total+'" aria-valuenow="'+chapter.done.length+'">'+routeSignalHtml(chapter.done.length,chapter.total)+'</div><p class="chapter-celebration" data-chapter-celebration role="status" hidden>'+bitMarkHtml('happy')+'<span>Глава пройдена!</span></p></div><details class="study-toc-disclosure" open><summary>Содержание главы</summary>'+theoryTocHtml(theory,lab)+'</details></aside>';
 }
 let sectionObserver;
 let renderVersion = 0;
 function bindStudy(main, route, theory, chapter, lab) {
+ let wasComplete=chapter.total>0&&chapter.done.length===chapter.total;
  function update(current) {
    for(const button of main.querySelectorAll("[data-complete-section]")){
      const i=Number(button.dataset.completeSection),done=current.done.includes(i);
@@ -89,6 +91,8 @@ function bindStudy(main, route, theory, chapter, lab) {
    }
    const label=main.querySelector("[data-chapter-progress]");if(label)label.textContent=current.done.length+" / "+current.total;
    const track=main.querySelector(".chapter-progress__track");if(track)updateRouteSignal(track,current.done.length,current.total);
+   const complete=current.total>0&&current.done.length===current.total, badge=main.querySelector("[data-chapter-celebration]");
+   if(badge){badge.hidden=!complete;if(complete&&!wasComplete){badge.classList.add("is-new");badge.addEventListener("animationend",()=>badge.classList.remove("is-new"),{once:true});}else if(!complete)badge.classList.remove("is-new");}wasComplete=complete;
  }
  function active(index){
    for(const b of main.querySelectorAll(".theory-toc__link"))b.classList.toggle("is-reading",b.dataset.guideSection==="theory-"+index);
@@ -164,7 +168,7 @@ export async function renderGuide({route, main, numbers, showLoading, clearLoadi
     if (clickedMethod) {
       main.querySelector(".guide-methods")?.scrollIntoView({block:"start",behavior:"instant"});
       if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-        main.querySelector(".guide-method-body")?.animate?.([{opacity:0.72,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:190,easing:"ease-out"});
+        main.querySelector(".guide-method-body")?.animate?.([{opacity:0.72,transform:"translateY(4px)"},{opacity:1,transform:"none"}],motionPreset("enter",main.ownerDocument));
     }
     else {
       const section=new URLSearchParams(location.hash.split("?")[1]||"").get("section");
