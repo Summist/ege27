@@ -4,9 +4,12 @@ import { parseRoute, routeHash, taskHash } from "../src/router.js";
 
 const ID = "a679736e-0112-4e42-8ff1-59a7c47ca583";
 
-test("routeHash: главная — мастерская маршрута", () => {
+test("Главная — содержание теории, маршрут остаётся отдельной страницей", () => {
   assert.equal(routeHash(), "#/route");
-  for (const hash of ["", "#", "#/", "#/route", "#/route/", "#/route?x=1"]) {
+  for (const hash of ["", "#", "#/", "#/guide", "#/guide/"]) {
+    assert.deepEqual(parseRoute(hash), {name:"guide",number:0,method:1}, hash);
+  }
+  for (const hash of ["#/route", "#/route/", "#/route?x=1"]) {
     assert.equal(parseRoute(hash).name, "builder", hash);
   }
 });

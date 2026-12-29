@@ -10,12 +10,12 @@ const read = async path => JSON.parse((await readFile(new URL(path, import.meta.
 const catalog = await read("../src/data/catalog.json");
 const lessons = (await Promise.all(GUIDE_FILES.map(file => read("../src/data/guide/" + file + ".json")))).flat();
 
-test("учебник содержит все 27 номеров и ровно два метода на каждый", () => {
+test("учебник содержит 27 номеров и не менее двух методов на каждый", () => {
   assert.deepEqual(lessons.map(l => l.number), Array.from({length:27}, (_,i) => i+1));
   assert.deepEqual(lessons.map(l => l.title), catalog.numbers.map(n => n.title));
   for (const l of lessons) {
     for (const value of [l.intro, l.example.prompt, l.example.answer]) assert.ok(typeof value === "string" && value.trim(), "Глава " + l.number);
-    assert.equal(l.methods.length, 2);
+    assert.equal(l.methods.length, l.number === 1 ? 3 : 2);
     assert.notEqual(l.methods[0].title, l.methods[1].title);
     assert.ok(l.pitfalls.length >= 2 && l.pitfalls.every(p => typeof p === "string" && p.trim()));
     for (const m of l.methods) {
@@ -31,17 +31,17 @@ test("учебник содержит все 27 номеров и ровно д�
 });
 
 test("для каждого номера и метода есть прямой URL, неверный номер отклоняется", () => {
-  assert.deepEqual(parseRoute("#/guide"), {name:"guide", number:1, method:1});
-  for (let number=1;number<=27;number++) for (let method=1;method<=2;method++) {
+  assert.deepEqual(parseRoute("#/guide"), {name:"guide", number:0, method:1});
+  for (let number=1;number<=27;number++) for (let method=1;method<=(number===1?3:2);method++) {
     assert.deepEqual(parseRoute(guideHash(number,method)), {name:"guide",number,method});
     assert.ok(GUIDE_FILES.some(file => guideFile(number).endsWith(file+".json")));
   }
-  for(const hash of ["#/guide/0", "#/guide/28", "#/guide/1/3"]) assert.equal(parseRoute(hash).name,"not-found");
+  for(const hash of ["#/guide/0", "#/guide/28", "#/guide/2/3"]) assert.equal(parseRoute(hash).name,"not-found");
   assert.throws(() => guideFile(28), RangeError);
 });
 
 test("каждый метод выводит свои шаги, результат и ссылку на второй способ", () => {
-  for (const l of lessons) for (const method of [1,2]) {
+  for (const l of lessons) for (const method of l.methods.map((_,i)=>i+1)) {
     const html = lessonHtml(l,method);
     assert.equal((html.match(/class="guide-step"/g)||[]).length, l.methods[method-1].steps.length);
     assert.ok(html.includes('href="'+guideHash(l.number,method)+'" class="guide-method is-current" aria-current="page"'));

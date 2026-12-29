@@ -3,7 +3,8 @@ const labels = Object.freeze({
   builder: "Загружаем варианты заданий",
   task: "Открываем задание",
   report: "Собираем отчёт",
-  guide: "Открываем учебник решений",
+  guide: "Открываем конспекты",
+  "guide-index": "Загружаем оглавление учебника",
   numbers: "Загружаем номера заданий",
   finish: "Собираем итоговый отчёт"
 });
@@ -87,7 +88,7 @@ function report() {
 
 function guide() {
   return '<div class="guide-page"><header class="guide-top">' + lines(["150px","280px"],"22px") +
-    '</header><div class="guide-number-grid">' + repeat(27, () => block("100%","38px")) +
+    '</header><div class="guide-number-grid">' + repeat(27, () => block("100%","44px")) +
     '</div><div class="guide-paper"><div class="sk-lines">' + block("65%","28px") +
     lines(["100%","89%","64%"],"16px") + '</div><div class="guide-example">' +
     lines(["160px","92%","76%"],"15px") + '</div><div class="guide-methods">' +
@@ -96,7 +97,15 @@ function guide() {
     '</div></div>';
 }
 
+function guideIndex() {
+  return '<div class="guide-page theory-index"><header class="guide-top">' + lines(["240px","320px"],"22px") +
+    '</header><div class="guide-paper theory-index__paper"><div class="theory-index__search">' + block("210px","14px") + block("100%","46px") +
+    '</div>' + repeat(3, () => '<section class="theory-index__group">' + block("180px","20px") +
+    repeat(5, () => '<div class="theory-index__sk-row">' + block("34px","34px") + block("74%","16px") + '</div>') + '</section>') + '</div></div>';
+}
+
 export function loadingHtml(kind = "builder") {
+  if (kind === "guide-index") return wrap("guide-index", guideIndex());
   if (kind === "guide") return wrap("guide", guide());
   if (kind === "task" || kind === "run") return wrap("task", task());
   if (kind === "report") return wrap("report", report());

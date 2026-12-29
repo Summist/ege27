@@ -3,12 +3,12 @@
 export function parseRoute(hash) {
   const raw = String(hash ?? "").replace(/^#/, "") || "/";
   const path = raw.split("?")[0];
-  if (path === "/" || path === "" || path === "/route" || path === "/route/") return { name: "builder" };
+  if (path === "/" || path === "" || path === "/guide" || path === "/guide/") return { name: "guide", number: 0, method: 1 };
+  if (path === "/route" || path === "/route/") return { name: "builder" };
   if (path === "/route/run" || path === "/route/run/") return { name: "run" };
   if (path === "/report" || path === "/report/") return { name: "report" };
-  if (path === "/guide" || path === "/guide/") return { name: "guide", number: 1, method: 1 };
-  const guide = path.match(/^\/guide\/(\d{1,2})(?:\/([12]))?\/?$/);
-  if (guide && Number(guide[1]) >= 1 && Number(guide[1]) <= 27) {
+  const guide = path.match(/^\/guide\/(\d{1,2})(?:\/([123]))?\/?$/);
+  if (guide && Number(guide[1]) >= 1 && Number(guide[1]) <= 27 && (Number(guide[2]) !== 3 || Number(guide[1]) === 1)) {
     return { name: "guide", number: Number(guide[1]), method: Number(guide[2] || 1) };
   }
   const match = path.match(/^\/task\/(\d{1,2})\/([0-9a-f-]{36})\/?$/i);

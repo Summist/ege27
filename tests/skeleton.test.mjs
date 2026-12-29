@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { loadingHtml, numberGridSkeleton, finishSkeleton, printLoadingHtml, markLoadingImage } from "../src/skeleton.js";
 
 test("каждый асинхронный маршрут получает свой макет без ложных интерактивных элементов", () => {
-  for (const [kind, layout] of [["builder", "shelf-grid"], ["task", "work-paper"], ["report", "report-doc"]]) {
+  for (const [kind, layout] of [["builder", "shelf-grid"], ["task", "work-paper"], ["report", "report-doc"], ["guide-index", "theory-index__paper"]]) {
     const html = loadingHtml(kind);
     assert.match(html, new RegExp(`data-skeleton="${kind}"`));
     assert.match(html, new RegExp(layout));
@@ -15,9 +15,9 @@ test("каждый асинхронный маршрут получает сво
   assert.equal(loadingHtml("run"), loadingHtml("task"));
 });
 
-test("начальный HTML сразу показывает скелетон полки, без старого спиннера", async () => {
+test("начальный HTML сразу показывает скелетон оглавления, без старого спиннера", async () => {
   const html = await readFile(new URL("../src/index.html", import.meta.url), "utf8");
-  assert.ok(html.includes(loadingHtml("builder")));
+  assert.ok(html.includes(loadingHtml("guide-index")));
   assert.doesNotMatch(html, /class="loader"/);
 });
 

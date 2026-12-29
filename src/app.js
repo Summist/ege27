@@ -2214,7 +2214,7 @@ function handleMainSubmit(event) {
 async function render() {
   const route = parseRoute(location.hash);
   if (!state.catalog) {
-    if (state.catalogLoading) showLoading(route.name);
+    if (state.catalogLoading) showLoading(route.name === "guide" && route.number === 0 ? "guide-index" : route.name);
     return;
   }
   if (route.name === "builder") {
@@ -2253,7 +2253,8 @@ async function boot() {
     booted = true;
     bindStaticEvents();
   }
-  showLoading(parseRoute(location.hash).name);
+  const initialRoute = parseRoute(location.hash);
+  showLoading(initialRoute.name === "guide" && initialRoute.number === 0 ? "guide-index" : initialRoute.name);
   applyTheme(currentTheme(), false);
   renderNumberDialogs();
   try {
