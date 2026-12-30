@@ -378,7 +378,10 @@
 /* Full-screen drawer: the header stays above it so close, help and theme remain reachable. */
 @media screen and (max-width:1179px){
  body.mobile-drawer-open{overflow:hidden;overscroll-behavior:none;}
- body.mobile-drawer-open .mobile-bar{z-index:240;}
+ /* Locking page overflow makes a sticky header lose its viewport position.
+    Pin it during the drawer, retaining its original space to preserve scroll. */
+ body.mobile-drawer-open .mobile-bar{position:fixed;inset:0 0 auto;z-index:240;}
+ body.mobile-drawer-open .workspace::before{content:"";display:block;flex:0 0 var(--drawer-bar-height,64px);}
  body.mobile-drawer-open .mobile-bar>.brand,body.mobile-drawer-open .mobile-bar__actions{position:relative;z-index:2;}
  html[data-theme] .mobile-menu{position:fixed;inset:0;top:0;right:0;width:100%;height:100dvh;max-height:100dvh;max-width:none;margin:0;padding:calc(84px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:0;box-shadow:none;background:var(--navy);color:var(--ink);z-index:1;overflow-y:auto;overscroll-behavior:contain;opacity:1;transform:none;}
  html[data-theme] .mobile-menu[hidden]{display:none!important;}
