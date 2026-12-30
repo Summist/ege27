@@ -146,3 +146,15 @@ test("Банк заданий доступен внутри маршрута б�
  const html=readFileSync(new URL("../src/index.html",import.meta.url),"utf8");const app=readFileSync(new URL("../src/app.js",import.meta.url),"utf8");
  assert.doesNotMatch(html,/id="(?:mobile-numbers|open-numbers)"/);assert.match(app,/class="number-picker-link"/);assert.match(app,/class="task-files" id="task-files"/);
 });
+
+test("Бренд Жданов ЕГЭ и новый адрес не меняют ключи сохранённого прогресса",()=>{
+ const html=readFileSync(new URL("../src/index.html",import.meta.url),"utf8");
+ const app=readFileSync(new URL("../src/app.js",import.meta.url),"utf8");
+ const missing=readFileSync(new URL("../src/404.html",import.meta.url),"utf8");
+ assert.match(html,/<title>Жданов ЕГЭ/);
+ assert.match(html,/class="brand__tag" aria-hidden="true">ЕГЭ<\/span>/);
+ assert.doesNotMatch(html,/ZHDANOV27|brand__num/);
+ assert.match(app,/ege27:v2:progress/);
+ assert.match(app,/ege27:v2:route/);
+ assert.match(missing,/https:\/\/summist\.github\.io\/zhdanov-ege\//);
+});

@@ -1,28 +1,28 @@
 <div align="center">
-  <img src="src/assets/bit-mark.svg" width="82" height="82" alt="Бит — талисман ZHDANOV27">
+  <img src="src/assets/bit-mark.svg" width="82" height="82" alt="Бит — талисман Жданов ЕГЭ">
 
-  <h1>ZHDANOV27</h1>
+  <h1>Жданов ЕГЭ</h1>
   <p><strong>ЕГЭ по информатике. От первого понятия до уверенного решения.</strong></p>
   <p>Интерактивный учебник и тренажёр с индивидуальными маршрутами подготовки.</p>
 
-  <a href="https://summist.github.io/ege27/"><img src="https://img.shields.io/badge/%D0%9E%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8C_%D1%83%D1%87%D0%B5%D0%B1%D0%BD%D0%B8%D0%BA-D7F85E?style=for-the-badge&logo=githubpages&logoColor=211F30" alt="Открыть учебник"></a>
-  <a href="https://github.com/Summist/ege27/releases/latest"><img src="https://img.shields.io/github/v/release/Summist/ege27?style=for-the-badge&label=%D0%A0%D0%B5%D0%BB%D0%B8%D0%B7&color=6B6485" alt="Последний релиз"></a>
-  <a href="https://github.com/Summist/ege27/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/Summist/ege27/pages.yml?branch=main&style=for-the-badge&label=Pages&logo=github&color=6B6485" alt="Публикация GitHub Pages"></a>
+  <a href="https://summist.github.io/zhdanov-ege/"><img src="https://img.shields.io/badge/%D0%9E%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8C_%D1%83%D1%87%D0%B5%D0%B1%D0%BD%D0%B8%D0%BA-D7F85E?style=for-the-badge&logo=githubpages&logoColor=211F30" alt="Открыть учебник"></a>
+  <a href="https://github.com/Summist/zhdanov-ege/releases/latest"><img src="https://img.shields.io/github/v/release/Summist/zhdanov-ege?style=for-the-badge&label=%D0%A0%D0%B5%D0%BB%D0%B8%D0%B7&color=6B6485" alt="Последний релиз"></a>
+  <a href="https://github.com/Summist/zhdanov-ege/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/Summist/zhdanov-ege/pages.yml?branch=main&style=for-the-badge&label=Pages&logo=github&color=6B6485" alt="Публикация GitHub Pages"></a>
 
   <p><img src="https://img.shields.io/badge/HTML5-211F30?style=flat-square&logo=html5&logoColor=D7F85E" alt="HTML5"> <img src="https://img.shields.io/badge/CSS3-211F30?style=flat-square&logo=css&logoColor=D7F85E" alt="CSS"> <img src="https://img.shields.io/badge/JavaScript-211F30?style=flat-square&logo=javascript&logoColor=D7F85E" alt="JavaScript"> <img src="https://img.shields.io/badge/KaTeX-211F30?style=flat-square&logo=latex&logoColor=D7F85E" alt="KaTeX"></p>
 
-  <a href="https://summist.github.io/ege27/">Начать изучение</a> ·
-  <a href="https://summist.github.io/ege27/#/route">Собрать маршрут</a> ·
-  <a href="https://github.com/Summist/ege27/releases">Что нового</a>
+  <a href="https://summist.github.io/zhdanov-ege/">Начать изучение</a> ·
+  <a href="https://summist.github.io/zhdanov-ege/#/route">Собрать маршрут</a> ·
+  <a href="https://github.com/Summist/zhdanov-ege/releases">Что нового</a>
 </div>
 
 <br>
 
-<a href="https://summist.github.io/ege27/"><img src="docs/screenshots/v2.5/theory-dark.png" width="100%" alt="Главная страница ZHDANOV27: учебник, Бит, прогресс и оглавление глав в тёмной теме"></a>
+<a href="https://summist.github.io/zhdanov-ege/"><img src="docs/screenshots/v2.5/theory-dark.png" width="100%" alt="Главная страница Жданов ЕГЭ: учебник, Бит, прогресс и оглавление глав в тёмной теме"></a>
 
 ## О проекте
 
-ZHDANOV27 помогает подготовиться к ЕГЭ по информатике последовательно: сначала понять тему, затем закрепить её на практике и увидеть, что ещё предстоит изучить. Вместо разрозненных записей и фотографий конспектов — единый учебник, собственный маршрут подготовки и отчёт о работе.
+«Жданов ЕГЭ» помогает подготовиться к ЕГЭ по информатике последовательно: сначала понять тему, затем закрепить её на практике и увидеть, что ещё предстоит изучить. Вместо разрозненных записей и фотографий конспектов — единый учебник, собственный маршрут подготовки и отчёт о работе.
 
 <table width="100%">
   <tr>
@@ -35,7 +35,7 @@ ZHDANOV27 помогает подготовиться к ЕГЭ по инфор�
 
 ### Для кого
 
-| Кому | Чем полезен ZHDANOV27 |
+| Кому | Чем полезен Жданов ЕГЭ |
 | :--- | :--- |
 | Ученикам 10–11 классов | Начать с нуля, систематизировать теорию и постепенно освоить каждый номер ЕГЭ. |
 | Самостоятельно готовящимся | Составить индивидуальную подборку, решать задачи в своём темпе и отслеживать прогресс. |
@@ -82,7 +82,7 @@ ZHDANOV27 помогает подготовиться к ЕГЭ по инфор�
 
 ## Начало работы
 
-**[Открыть ZHDANOV27](https://summist.github.io/ege27/)** — установка и регистрация не требуются.
+**[Открыть Жданов ЕГЭ](https://summist.github.io/zhdanov-ege/)** — установка и регистрация не требуются.
 
 1. Выбери главу и изучи конспект.
 2. Попробуй интерактивную лабораторию и разбор примера.
@@ -95,8 +95,8 @@ ZHDANOV27 помогает подготовиться к ЕГЭ по инфор�
 Понадобятся Git и Python 3. Сборка и установка npm-зависимостей не нужны.
 
 ```bash
-git clone https://github.com/Summist/ege27.git
-cd ege27
+git clone https://github.com/Summist/zhdanov-ege.git
+cd zhdanov-ege
 python -m http.server 8765 --bind 127.0.0.1 --directory src
 ```
 
@@ -156,5 +156,5 @@ docs/                    # документация и примеры
 <div align="center">
   <img src="src/assets/bit-mark.svg" width="38" height="38" alt="">
   <p><strong>Учись шаг за шагом.</strong></p>
-  <p><a href="https://summist.github.io/ege27/">ZHDANOV27</a> · <a href="https://github.com/Summist/ege27/issues">Сообщить о проблеме</a></p>
+  <p><a href="https://summist.github.io/zhdanov-ege/">Жданов ЕГЭ</a> · <a href="https://github.com/Summist/zhdanov-ege/issues">Сообщить о проблеме</a></p>
 </div>

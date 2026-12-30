@@ -939,7 +939,7 @@ function reportDocumentHtml(model) {
   const statusLabel = completed ? "Маршрут завершён" : "Предварительный отчёт";
   return `<article class="report-doc" id="report-document" aria-labelledby="report-doc-title">
     <header class="report-doc__head">
-      <div class="report-doc__brand"><span class="report-doc__logo">ZHDANOV<span>27</span></span><span class="report-doc__kind">Отчёт для преподавателя</span></div>
+      <div class="report-doc__brand"><span class="report-doc__logo">Жданов<span>ЕГЭ</span></span><span class="report-doc__kind">Отчёт для преподавателя</span></div>
       <span class="report-status report-status--${completed ? "completed" : "draft"}">${statusLabel}</span>
     </header>
     <div class="report-doc__title-row">
@@ -961,7 +961,7 @@ function reportDocumentHtml(model) {
     <div class="report-steps">${model.steps.map((step, index) => reportStepHtml(step, index)).join("")}</div>
     <footer class="report-doc__foot">
       <p>Отчёт сформирован локально в браузере. Эталонные ответы и разборы в отчёт не включаются: преподаватель видит условие, ответ и решение ученика, вердикт и время. Проверка по эталону локальной копии банка не является официальной оценкой.</p>
-      <p>ZHDANOV27 · ${escapeHtml(generatedLabel)}</p>
+      <p>Жданов ЕГЭ · ${escapeHtml(generatedLabel)}</p>
     </footer>
   </article>`;
 }
@@ -1127,8 +1127,8 @@ async function buildStandaloneReportHtml() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="ZHDANOV27">
-<title>Отчёт по маршруту — ZHDANOV27</title>
+<meta name="generator" content="Жданов ЕГЭ">
+<title>Отчёт по маршруту — Жданов ЕГЭ</title>
 <style>${css}</style>
 </head>
 <body class="report-export">
@@ -1147,7 +1147,7 @@ async function downloadReportHtml() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `zhdanov27-otchet-${reportFileStamp()}.html`;
+    link.download = `zhdanov-ege-otchet-${reportFileStamp()}.html`;
     document.body.append(link);
     link.click();
     link.remove();

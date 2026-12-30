@@ -48,7 +48,7 @@
 .report-doc__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .report-doc__brand { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
 .report-doc__logo { display: inline-flex; align-items: center; font: 800 22px/1 var(--font-ui); letter-spacing: -0.04em; color: #131A22; }
-.report-doc__logo span { display: inline-grid; place-items: center; margin-left: 3px; min-width: 33px; height: 25px; padding: 0 5px 1px; border-radius: 8px; background: #D7F85E; color: #22290A; font-size: 18px; letter-spacing: -0.04em; }
+.report-doc__logo span { display: inline-grid; place-items: center; margin-left: 3px; min-width: 43px; height: 25px; padding: 0 5px 1px; border-radius: 8px; background: #D7F85E; color: #22290A; font-size: 16px; letter-spacing: -0.04em; }
 .report-doc__kind { font: 600 12px var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: #556476; }
 .report-status { display: inline-flex; align-items: center; min-height: 28px; padding: 0 11px; border-radius: 999px; font: 650 12px/1.25 var(--font-ui); white-space: nowrap; }
 .report-status--completed { background: #E8F0E9; color: #24664F; }

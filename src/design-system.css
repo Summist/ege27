@@ -21,7 +21,7 @@
   html[data-theme] :is(.btn--ghost,.btn--ghost-dark,.tool-btn,.file-link,.paper-arrow,.theme-toggle-mobile,.mobile-menu-toggle):hover:not(:disabled){background:var(--surface-hover);border-color:var(--ink-faint);}
   html[data-theme] :is(.side-nav__item.is-active,.theme-option[aria-pressed="true"],.study-filters button[aria-pressed="true"],.lab-segment button[aria-pressed="true"],.report-view-tab.is-active){background:var(--surface-selected);color:var(--ink);box-shadow:none;}
   html[data-theme] .side-nav__item.is-active {box-shadow:none;}
-  html[data-theme] .brand__num {background:var(--signal);color:var(--signal-ink);box-shadow:none;}
+  html[data-theme] .brand__tag {background:var(--signal);color:var(--signal-ink);box-shadow:none;}
   html[data-theme] .bit-404__scene > span {color:var(--accent-text);}
   html[data-theme] :is(.rich a,.study-row-status.started){color:var(--accent-text);}
   html[data-theme] ::selection{background:var(--signal);color:var(--signal-ink);}
@@ -121,7 +121,7 @@
   html[data-theme] .sidebar{flex-basis:268px;padding:24px 20px 20px;}
   html[data-theme] .sidebar .brand{gap:7px;min-height:48px;font-size:19px;}
   html[data-theme] .sidebar .brand .brand__mark{width:42px;height:42px;}
-  html[data-theme] .sidebar .brand .brand__num{min-width:35px;height:29px;font-size:21px;}
+  html[data-theme] .sidebar .brand .brand__tag{min-width:44px;height:29px;font-size:17px;}
   html[data-theme] .sidebar .side-nav{margin-top:28px;gap:6px;}
   html[data-theme] .sidebar .side-nav__item{font-size:17px;min-height:58px;padding-inline:15px;gap:11px;}
   html[data-theme] .sidebar .bit-help-desktop{padding-inline:13px;gap:9px;white-space:nowrap;}

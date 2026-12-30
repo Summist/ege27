@@ -4,7 +4,7 @@
 .brand__mark { display:block; object-fit:contain; flex:0 0 auto; border-radius:11px; }
 .sidebar .brand .brand__mark { width:35px;height:35px; }
 .sidebar .brand .brand__name { transform:none; }
-.sidebar .brand .brand__num { min-width:32px;height:26px;padding:0 5px 1px;font-size:19px;border-radius:7px; }
+.sidebar .brand .brand__tag { min-width:43px;height:26px;padding:0 5px 1px;font-size:17px;border-radius:7px; }
 .mobile-bar .brand--mobile { min-width:44px;min-height:44px;padding:0;display:grid;place-items:center; }
 .mobile-bar .brand--mobile .brand__mark { width:44px;height:44px;border-radius:12px; }
 .brand__mark { transition:transform var(--motion-ui)  var(--ease-ui); }
