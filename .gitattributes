@@ -26,5 +26,11 @@
 
 # Вложения банка заданий — данные и документы «как есть».
 # Не нормализуем переводы строк: файлы должны совпадать с исходными байт в байт.
-src/assets/tasks/files/** -text -diff
-src/assets/tasks/images/** binary
+src/assets/tasks/files/** -text -diff linguist-vendored
+src/assets/tasks/images/** binary linguist-vendored
+
+# GitHub Linguist: статистика языков отражает исходный код приложения.
+src/data/** linguist-generated
+src/vendor/** linguist-vendored
+src/assets/fonts/** linguist-vendored
+docs/samples/** linguist-documentation
