@@ -529,3 +529,20 @@
   @media(prefers-reduced-motion:reduce){.back-to-top{transition:none;transform:none;}}
 }
 @media print{.back-to-top{display:none!important;}}
+
+/* Dialog chrome remains in place. Only data panels and confirmation details scroll. */
+@media screen {
+  html[data-theme] :is(#number-dialog,#add-dialog,#finish-dialog)[open] {
+    display:flex;flex-direction:column;max-height:90dvh;overflow:hidden;
+  }
+  dialog[open] > .dialog__head {flex:0 0 auto;}
+  html[data-theme] :is(#number-grid,#add-grid,.confirm-dialog__content) {
+    flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 2px 2px;
+  }
+  html[data-theme] #finish-dialog .dialog__head h2{margin-bottom:0;}
+  html[data-theme] #finish-dialog .confirm-dialog__actions{flex:0 0 auto;}
+  @media(max-height:500px){
+    html[data-theme] :is(#number-dialog,#add-dialog,#finish-dialog) {padding-block:12px;}
+    html[data-theme] dialog > .dialog__head{margin-bottom:8px;}
+  }
+}

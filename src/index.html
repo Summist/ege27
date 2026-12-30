@@ -196,9 +196,16 @@
   </dialog>
 
   <dialog id="finish-dialog" class="confirm-dialog" aria-labelledby="finish-dialog-title" aria-describedby="finish-dialog-desc finish-dialog-note">
-    <h2 id="finish-dialog-title">Завершить маршрут?</h2>
-    <p id="finish-dialog-desc">Маршрут будет очищен, а отчёт для преподавателя сохранится в этом браузере. Ответы и черновики останутся.</p>
-    <div class="confirm-dialog__note" id="finish-dialog-note"></div>
+    <div class="dialog__head">
+      <h2 id="finish-dialog-title">Завершить маршрут?</h2>
+      <button class="dialog__close" type="button" data-close-dialog="finish-dialog" aria-label="Закрыть подтверждение">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="confirm-dialog__content">
+      <p id="finish-dialog-desc">Маршрут будет очищен, а отчёт для преподавателя сохранится в этом браузере. Ответы и черновики останутся.</p>
+      <div class="confirm-dialog__note" id="finish-dialog-note"></div>
+    </div>
     <div class="confirm-dialog__actions">
       <button class="btn btn--ghost-dark" type="button" id="finish-cancel">Остаться</button>
       <button class="btn btn--danger" type="button" id="finish-confirm">Завершить маршрут</button>
